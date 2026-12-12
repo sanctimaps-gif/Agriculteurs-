@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-foret: #294B35;
+  --color-agri: #47784D;
+  --color-vert-clair: #E8EFE4;
+  --color-beige: #E8DFC8;
+  --color-creme: #FAF9F4;
+  --color-terre: #795B40;
+  --color-ardoise: #353A35;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
+:root { color-scheme: light; }
+
+body {
+  background: var(--color-creme);
+  color: var(--color-ardoise);
+}
+
+h1, h2, h3 { font-family: var(--font-serif); color: var(--color-foret); }
+
+a { text-underline-offset: 3px; }
+
+:focus-visible { outline: 3px solid var(--color-agri); outline-offset: 2px; border-radius: 4px; }
+
+.prose-agri p { margin: 0.6rem 0; line-height: 1.7; }
+.prose-agri ul { list-style: disc; padding-left: 1.4rem; margin: 0.5rem 0; }
+.prose-agri ol { list-style: decimal; padding-left: 1.4rem; margin: 0.5rem 0; }
+.prose-agri li { margin: 0.2rem 0; }
+.prose-agri h2 { font-size: 1.4rem; margin-top: 1.6rem; }
+.prose-agri h3 { font-size: 1.15rem; margin-top: 1.2rem; }
+.prose-agri a { color: var(--color-agri); text-decoration: underline; }
+.prose-agri code { background: var(--color-vert-clair); padding: 0 .25rem; border-radius: 4px; }
+
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 100; background: white; padding: .5rem 1rem; }
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+}

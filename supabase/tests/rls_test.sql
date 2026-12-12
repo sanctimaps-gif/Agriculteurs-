@@ -1,0 +1,162 @@
+-- Tests des politiques RLS. Chaque bloc échoue (exception) si une règle est violée.
+\set ON_ERROR_STOP 1
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'alice@example.test'),
+  ('00000000-0000-0000-0000-00000000000b', 'bob@example.test'),
+  ('00000000-0000-0000-0000-00000000000c', 'admin@example.test'),
+  ('00000000-0000-0000-0000-00000000000d', 'mineur@example.test');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000c';
+update public.profiles set is_minor = true where id = '00000000-0000-0000-0000-00000000000d';
+
+create or replace function pg_temp.as_user(uid text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', uid, false);
+  execute 'set role authenticated';
+end $$;
+
+-- 1. Profil créé automatiquement
+do $$ begin
+  if (select count(*) from public.profiles) <> 4 then raise exception 'profils non créés automatiquement'; end if;
+end $$;
+
+-- 2. Alice crée une exploitation et une parcelle
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.farms (id, name, owner_id) values ('10000000-0000-0000-0000-000000000001', 'Ferme d''Alice', '00000000-0000-0000-0000-00000000000a');
+insert into public.plots (id, farm_id, name, area_ha) values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Les Grands Champs', 12.5);
+insert into public.plot_interventions (plot_id, intervention_date, intervention_type, product, dose, dose_unit)
+  values ('20000000-0000-0000-0000-000000000001', '2026-03-10', 'semis', 'Blé tendre', 180, 'kg/ha');
+insert into public.plot_geometries (plot_id, geom) values ('20000000-0000-0000-0000-000000000001',
+  st_multi(st_geomfromtext('POLYGON((2.0 48.0, 2.01 48.0, 2.01 48.01, 2.0 48.01, 2.0 48.0))', 4326)));
+do $$ begin
+  if (select count(*) from public.plots) <> 1 then raise exception 'Alice ne voit pas sa parcelle'; end if;
+  if (select computed_area_ha from public.plot_geometries) not between 80 and 90 then raise exception 'surface calculée incohérente: %', (select computed_area_ha from public.plot_geometries); end if;
+end $$;
+reset role;
+
+-- 3. Bob ne voit rien de la ferme d'Alice et ne peut pas écrire dedans
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.farms) <> 0 then raise exception 'Bob voit la ferme d''Alice'; end if;
+  if (select count(*) from public.plots) <> 0 then raise exception 'Bob voit les parcelles d''Alice'; end if;
+  if (select count(*) from public.plot_interventions) <> 0 then raise exception 'Bob voit les interventions d''Alice'; end if;
+end $$;
+do $$ begin
+  begin
+    insert into public.plots (farm_id, name, area_ha) values ('10000000-0000-0000-0000-000000000001', 'Intrusion', 1);
+    raise exception 'ÉCHEC : Bob a pu insérer une parcelle chez Alice';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- Bob ne peut pas s'attribuer le rôle admin
+do $$ begin
+  begin
+    update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000b';
+    raise exception 'ÉCHEC : élévation de rôle possible';
+  exception when raise_exception then
+    if sqlerrm like 'ÉCHEC%' then raise; end if;
+  end;
+end $$;
+-- Bob ne peut pas modifier le profil d'Alice
+update public.profiles set display_name = 'pirate' where id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+do $$ begin
+  if (select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000a') is not distinct from 'pirate' then raise exception 'Bob a modifié le profil d''Alice'; end if;
+end $$;
+
+-- 4. Contenus de référence : lecture publique des contenus publiés uniquement, écriture éditeurs
+insert into public.crops (slug, common_name, category, editorial_status) values ('ble-tendre', 'Blé tendre', 'cereale', 'publie'), ('brouillon', 'Brouillon', 'cereale', 'en_redaction');
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if (select count(*) from public.crops) <> 1 then raise exception 'anon devrait voir uniquement les fiches publiées'; end if;
+end $$;
+do $$ begin
+  begin
+    insert into public.crops (slug, common_name, category) values ('x', 'X', 'cereale');
+    raise exception 'ÉCHEC : anon peut écrire une fiche';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- Les publications communautaires ne sont pas visibles des anonymes
+do $$ begin
+  if (select count(*) from public.posts) <> 0 then raise exception 'anon voit des publications'; end if;
+end $$;
+reset role;
+
+-- 5. Une déclaration individuelle ne peut pas être marquée position officielle
+insert into public.agricultural_organizations (id, slug, name, type_id, official_url) values ('30000000-0000-0000-0000-000000000001', 'org-test', 'Org test', 'syndicat', 'https://example.org/');
+do $$ begin
+  begin
+    insert into public.organization_statements (organization_id, topic_id, statement_date, statement_type, is_official_position, summary, source_url)
+    values ('30000000-0000-0000-0000-000000000001', 'eau', '2026-01-01', 'declaration_individuelle', true, 'x', 'https://example.org/a');
+    raise exception 'ÉCHEC : déclaration individuelle acceptée comme position officielle';
+  exception when check_violation then null;
+  end;
+end $$;
+-- Une position doit s'appuyer sur au moins une déclaration
+do $$ begin
+  begin
+    insert into public.organization_positions (organization_id, topic_id, position_summary, based_on_statement_ids, as_of)
+    values ('30000000-0000-0000-0000-000000000001', 'eau', 'x', '{}', '2026-01-01');
+    raise exception 'ÉCHEC : position sans preuve acceptée';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- 6. Liens Parcoursup : seuls les domaines officiels sont acceptés
+do $$ begin
+  begin
+    insert into public.parcoursup_links (url) values ('https://exemple-frauduleux.fr/formation');
+    raise exception 'ÉCHEC : lien Parcoursup non officiel accepté';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- 7. Communauté : un mineur ne peut pas créer de groupe ; un membre voit les posts publiés
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+  begin
+    insert into public.groups (slug, name, created_by) values ('g-mineur', 'Groupe', '00000000-0000-0000-0000-00000000000d');
+    raise exception 'ÉCHEC : un mineur a créé un groupe';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.posts (author_id, category, title, body) values ('00000000-0000-0000-0000-00000000000a', 'sols', 'Question sur les couverts', 'Quels couverts avant un maïs ?');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.posts) <> 1 then raise exception 'Bob ne voit pas le post publié'; end if;
+end $$;
+-- Bob ne peut pas publier au nom d'Alice
+do $$ begin
+  begin
+    insert into public.posts (author_id, category, title, body) values ('00000000-0000-0000-0000-00000000000a', 'sols', 'Usurpation', 'x');
+    raise exception 'ÉCHEC : usurpation d''auteur';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- 8. L'admin lit le journal d'audit ; un membre non
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.audit_logs) <> 0 then raise exception 'un membre lit le journal d''audit'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  if (select count(*) from public.audit_logs) = 0 then raise exception 'l''admin ne voit pas le journal (changement de rôle attendu)'; end if;
+end $$;
+reset role;
+
+-- 9. Recherche plein texte
+insert into public.documents (id, title, doc_type, url, sections, editorial_status) values ('40000000-0000-0000-0000-000000000001', 'Guide des couverts végétaux', 'guide', 'https://example.org/guide', '{sols}', 'publie');
+insert into public.document_chunks (document_id, chunk_index, content, sections) values ('40000000-0000-0000-0000-000000000001', 0, 'Les couverts végétaux limitent l''érosion et améliorent la structure du sol.', '{sols}');
+do $$ begin
+  if (select count(*) from public.search_chunks('erosion des sols', '{sols}')) <> 1 then raise exception 'search_chunks ne trouve pas le passage (accents ignorés attendus)'; end if;
+end $$;
+
+\echo 'Tous les tests RLS sont passés.'

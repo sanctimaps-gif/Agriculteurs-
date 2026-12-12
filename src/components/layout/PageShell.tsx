@@ -1,0 +1,64 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { getSection } from "@/content/sections";
+import { getPersona } from "@/lib/ai/personas";
+import { SectionAssistant } from "@/components/ai/SectionAssistant";
+import { VisitTracker } from "@/components/layout/VisitTracker";
+import { FavoriteButton } from "@/components/ui/FavoriteButton";
+
+interface Props {
+  sectionId: string;
+  title?: string;
+  intro?: ReactNode;
+  breadcrumbs?: { label: string; href?: string }[];
+  children: ReactNode;
+  /** Masquer le bouton favori (pages utilitaires) */
+  noFavorite?: boolean;
+  wide?: boolean;
+}
+
+/**
+ * Gabarit commun de toutes les pages : fil d'Ariane, titre, favori, historique,
+ * et l'assistant IA contextuel de la rubrique (exigence fondamentale).
+ */
+export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFavorite, wide }: Props) {
+  const section = getSection(sectionId);
+  const persona = getPersona(section.persona);
+  const pageTitle = title ?? section.title;
+  return (
+    <>
+      <VisitTracker title={pageTitle} />
+      <div className={`mx-auto px-4 pb-24 pt-6 ${wide ? "max-w-7xl" : "max-w-6xl"}`}>
+        <nav aria-label="Fil d'Ariane" className="text-xs text-ardoise/70">
+          <ol className="flex flex-wrap items-center gap-1">
+            <li><Link href="/" className="hover:underline">Accueil</Link></li>
+            {sectionId !== "accueil" && !breadcrumbs && (
+              <li>› <span aria-current="page">{section.title}</span></li>
+            )}
+            {breadcrumbs?.map((b, i) => (
+              <li key={i}>
+                › {b.href ? <Link href={b.href} className="hover:underline">{b.label}</Link> : <span aria-current="page">{b.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="mt-3 flex flex-wrap items-start gap-3">
+          <h1 className="flex-1 text-3xl font-semibold md:text-4xl">{pageTitle}</h1>
+          {!noFavorite && <FavoriteButton title={pageTitle} />}
+        </div>
+        {intro && <div className="mt-3 max-w-3xl text-lg text-ardoise/90">{intro}</div>}
+        <div className="mt-8">{children}</div>
+      </div>
+      <SectionAssistant
+        meta={{
+          sectionId: section.id,
+          sectionTitle: section.shortTitle ?? section.title,
+          personaName: persona.name,
+          personaTagline: persona.tagline,
+          suggestions: section.suggestions,
+          limits: persona.limits,
+        }}
+      />
+    </>
+  );
+}
