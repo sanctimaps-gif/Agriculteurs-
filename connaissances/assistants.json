@@ -1,19 +1,105 @@
 {
   "$commentaire": "Collections documentaires des assistants. Les documents sont fournis par le propriétaire du site et placés dans connaissances/<id>/. Modes : « documents_uniquement » (l'assistant ne répond qu'à partir de ces documents, sans web ni autre base) ou « documents_en_priorite » (documents d'abord, puis sources autorisées de la rubrique). Après tout changement : npm run connaissances.",
   "collections": [
-    { "id": "agriexpert", "mode": "documents_en_priorite" },
-    { "id": "agrielevage", "mode": "documents_en_priorite" },
-    { "id": "agrisol", "mode": "documents_en_priorite" },
-    { "id": "agrimeteo", "mode": "documents_en_priorite" },
-    { "id": "agrijuridique", "mode": "documents_en_priorite" },
-    { "id": "agrienvironnement", "mode": "documents_en_priorite" },
-    { "id": "agrieducation", "mode": "documents_en_priorite" },
-    { "id": "agrialimentation", "mode": "documents_en_priorite" },
-    { "id": "agrieconomie", "mode": "documents_en_priorite" },
-    { "id": "agrimetiers", "mode": "documents_en_priorite" },
-    { "id": "agribio", "mode": "documents_en_priorite" },
-    { "id": "agrimonde", "mode": "documents_en_priorite" },
-    { "id": "agriinstitutions", "mode": "documents_en_priorite" },
-    { "id": "agridata", "mode": "documents_en_priorite" }
+    {
+      "id": "agriexpert",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrielevage",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrisol",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrimeteo",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrijuridique",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrienvironnement",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrieducation",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrialimentation",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrieconomie",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrimetiers",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agribio",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrimonde",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agriinstitutions",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agridata",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agridirect",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrilab",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrisimulateur",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrivision",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agrivideo",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agridebat",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agricalendrier",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agriterritoires",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agriparcours",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agricomparateur",
+      "mode": "documents_en_priorite"
+    },
+    {
+      "id": "agriterre",
+      "mode": "documents_en_priorite"
+    }
   ]
 }

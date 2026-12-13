@@ -159,6 +159,63 @@ do $$ begin
   if (select count(*) from public.search_chunks('erosion des sols', '{sols}')) <> 1 then raise exception 'search_chunks ne trouve pas le passage (accents ignorés attendus)'; end if;
 end $$;
 
+
+-- ===== 0008 — modules complémentaires =====
+-- A. Exploitation virtuelle : privée à son propriétaire (table principale et tables filles)
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.virtual_farms (id, name, orientation) values ('30000000-0000-0000-0000-000000000001', 'Ferme virtuelle d''Alice', 'grandes_cultures');
+insert into public.virtual_farm_plots (farm_id, name, area_ha) values ('30000000-0000-0000-0000-000000000001', 'P1', 10);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.virtual_farms) <> 0 or (select count(*) from public.virtual_farm_plots) <> 0 then
+    raise exception 'Bob voit l''exploitation virtuelle d''Alice'; end if;
+  begin
+    insert into public.virtual_farm_plots (farm_id, name, area_ha) values ('30000000-0000-0000-0000-000000000001', 'Intrus', 1);
+    raise exception 'Bob a pu ajouter une parcelle chez Alice';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- B. Lieux : coordonnées exactes d'une exploitation privée masquées sans autorisation explicite
+insert into public.agricultural_place_types (id, label) values ('ferme', 'Exploitation volontaire');
+insert into public.agricultural_places (id, type_id, name, is_private_farm, editorial_status) values
+  ('40000000-0000-0000-0000-000000000001', 'ferme', 'Ferme privée', true, 'publie'),
+  ('40000000-0000-0000-0000-000000000002', 'ferme', 'Ferme qui accepte', true, 'publie');
+insert into public.place_locations (place_id, geom, precision, publish_exact) values
+  ('40000000-0000-0000-0000-000000000001', st_setsrid(st_point(2.1, 48.1), 4326), 'exacte', false),
+  ('40000000-0000-0000-0000-000000000002', st_setsrid(st_point(2.2, 48.2), 4326), 'exacte', true);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.place_locations) <> 1 then raise exception 'coordonnée exacte d''une exploitation privée exposée'; end if;
+end $$;
+reset role;
+
+-- C. Débats : un commentaire est en attente de modération et n'est visible que de son auteur
+insert into public.debate_topics (id, slug, title, editorial_status) values ('50000000-0000-0000-0000-000000000001', 'eau', 'Gestion de l''eau', 'publie');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.debate_comments (topic_id, body) values ('50000000-0000-0000-0000-000000000001', 'Ma question');
+do $$ begin
+  begin
+    insert into public.debate_comments (topic_id, body, status) values ('50000000-0000-0000-0000-000000000001', 'Auto-publié', 'publie');
+    raise exception 'un membre a pu publier sans modération';
+  exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.debate_comments) <> 0 then raise exception 'commentaire non modéré visible par un tiers'; end if;
+end $$;
+reset role;
+
+-- D. Attestations : impossible de s'en délivrer une soi-même
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  begin
+    insert into public.user_certificates (user_id, path_id, kind) values ('00000000-0000-0000-0000-00000000000a', gen_random_uuid(), 'reussite');
+    raise exception 'un utilisateur a pu se délivrer une attestation';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 \echo 'Tous les tests RLS sont passés.'
 
 -- Toutes les tables du schéma public (hors extensions) doivent avoir la RLS activée.

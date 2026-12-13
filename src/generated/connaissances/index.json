@@ -124,5 +124,104 @@
     "mode": "documents_en_priorite",
     "documents": [],
     "passages": 0
+  },
+  {
+    "id": "agridirect",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agrilab",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agrisimulateur",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agrivision",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agrivideo",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agridebat",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agricalendrier",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agriterritoires",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agriparcours",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agricomparateur",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
+  },
+  {
+    "id": "agriterre",
+    "nom": null,
+    "description": null,
+    "consignes": null,
+    "mode": "documents_en_priorite",
+    "documents": [],
+    "passages": 0
   }
 ]

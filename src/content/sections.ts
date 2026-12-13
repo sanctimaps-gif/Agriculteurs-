@@ -21,7 +21,18 @@ export type PersonaId =
   | "agribio"
   | "agrimonde"
   | "agriinstitutions"
-  | "agridata";
+  | "agridata"
+  | "agridirect"
+  | "agrilab"
+  | "agrisimulateur"
+  | "agrivision"
+  | "agrivideo"
+  | "agridebat"
+  | "agricalendrier"
+  | "agriterritoires"
+  | "agriparcours"
+  | "agricomparateur"
+  | "agriterre";
 
 export type NavGroup =
   | "decouvrir"
@@ -201,7 +212,7 @@ export const SECTIONS: Section[] = [
   {
     id: "comparateurs", title: "Comparatifs agricoles", shortTitle: "Comparateurs", path: "/comparateurs", group: "donnees",
     description: "Comparer pays, systèmes de production, OGM et sans OGM, bio et conventionnel.",
-    persona: "agridata",
+    persona: "agricomparateur",
     aiFocus: "Comparaisons rigoureuses : conditions, contextes, limites. Ne jamais affirmer qu'un système est toujours meilleur. Distinguer OGM, sélection classique et NGT.",
     sourceCategories: ["international", "recherche", "europe", "ogm"],
     suggestions: ["Que disent les méta-analyses sur les rendements bio vs conventionnel ?", "Quelle différence entre OGM et nouvelles techniques génomiques ?", "Comparer les rendements céréaliers France / Allemagne"],
@@ -328,6 +339,106 @@ export const SECTIONS: Section[] = [
     aiFocus: "Aider à trouver la bonne source ou le bon document dans la bibliothèque, expliquer la hiérarchie des sources et comment citer.",
     sourceCategories: ["institution_fr", "recherche", "europe", "international"],
     suggestions: ["Quelle source pour les statistiques agricoles françaises ?", "Comment citer un rapport INRAE ?"],
+  },
+  {
+    id: "en-direct", title: "AgriTerre en direct — Observatoire et actualités", shortTitle: "En direct", path: "/en-direct", group: "donnees",
+    description: "Situation agricole en France, en Europe et dans le monde : dernières données publiées, marchés, actualités, alertes.",
+    persona: "agridirect",
+    aiFocus: "Faire le point sur la situation agricole avec des informations datées : dernières statistiques disponibles, publications de marché, actualités. Toujours indiquer la date et la période couverte.",
+    sourceCategories: ["institution_fr", "europe", "international", "presse"],
+    suggestions: ["Quelles sont les dernières statistiques disponibles sur la surface agricole française ?", "Comment évolue la production céréalière mondiale ?", "Où trouver les publications officielles sur les prix agricoles ?"],
+    related: ["chiffres", "actualites", "observatoire", "comparateurs"],
+  },
+  {
+    id: "observatoire", title: "Observatoire des données agricoles", shortTitle: "Observatoire", path: "/observatoire", group: "donnees",
+    description: "Indicateurs détaillés (définition, unité, source, méthode, licence), tableaux de bord thématiques, carte et exports.",
+    persona: "agridata",
+    aiFocus: "Expliquer un indicateur, interpréter un graphique, comparer des territoires, détecter les données manquantes et les limites méthodologiques.",
+    sourceCategories: ["institution_fr", "europe", "international", "recherche_environnement"],
+    suggestions: ["Que mesure l'indicateur « terres arables » de la Banque mondiale ?", "Pourquoi deux sources donnent-elles des surfaces agricoles différentes ?", "Comment lire une série avec des années manquantes ?"],
+    related: ["chiffres", "comparateurs", "en-direct", "monde"],
+  },
+  {
+    id: "lab", title: "AgriTerre Lab — Laboratoire virtuel", shortTitle: "Lab", path: "/lab", group: "savoirs",
+    description: "Expériences interactives et simulations pédagogiques : sols, plantes, eau, biologie animale, écologie.",
+    persona: "agrilab",
+    aiFocus: "Expliquer les expériences et les modèles du laboratoire (variables, hypothèses, équations, limites), interpréter les résultats simulés et relier aux fiches AgriTerre.",
+    sourceCategories: ["recherche", "meteo_eau_sols", "recherche_environnement"],
+    suggestions: ["Pourquoi un sol argileux retient-il plus d'eau qu'un sol sableux ?", "Qu'est-ce qu'un degré-jour de croissance ?", "Que montre le modèle proies-prédateurs ?"],
+    related: ["sols", "eau", "sciences", "environnement", "parcours"],
+  },
+  {
+    id: "simulateur", title: "Simulateur d'exploitation agricole", shortTitle: "Simulateur", path: "/simulateur", group: "outils",
+    description: "Créez une exploitation virtuelle, saisissez vos hypothèses, simulez et comparez des scénarios technico-économiques.",
+    persona: "agrisimulateur",
+    aiFocus: "Expliquer les calculs et hypothèses du simulateur, identifier les données manquantes, comparer des scénarios. Ne jamais inventer de rendement, prix ou coût.",
+    sourceCategories: ["institution_fr", "recherche", "organisation_pro"],
+    suggestions: ["Comment est calculée la marge brute ?", "Qu'est-ce qu'un amortissement linéaire ?", "Quelles informations me manquent pour comparer deux rotations ?"],
+    related: ["outils", "exploitation", "comparateurs", "cultures", "elevage"],
+  },
+  {
+    id: "vision", title: "AgriTerre Vision — Reconnaissance par l'image", shortTitle: "Vision", path: "/vision", group: "outils",
+    description: "Analyse indicative de photos : plantes, symptômes, machines, sols — hypothèses, niveau de confiance et limites.",
+    persona: "agrivision",
+    aiFocus: "Analyser des images agricoles en séparant observation, identification probable, hypothèse et information indéterminable ; ne jamais affirmer un diagnostic ni recommander de produit.",
+    sourceCategories: ["recherche", "institution_fr"],
+    suggestions: ["Quelles informations aident à interpréter une tache sur une feuille ?", "Que peut-on déduire d'une photo de sol ?", "Pourquoi une photo ne suffit-elle pas pour un diagnostic ?"],
+    related: ["cultures", "materiel", "sols", "encyclopedie"],
+  },
+  {
+    id: "videotheque", title: "Vidéothèque agricole", shortTitle: "Vidéothèque", path: "/videotheque", group: "decouvrir",
+    description: "Reportages, cours, conférences et démonstrations sélectionnés, avec leurs droits de diffusion.",
+    persona: "agrivideo",
+    aiFocus: "Aider à trouver une vidéo et expliquer les notions abordées, en précisant si le contenu ou seulement les métadonnées ont été consultés.",
+    sourceCategories: ["institution_fr", "recherche", "orientation"],
+    suggestions: ["Quelles vidéos pour découvrir l'élevage ?", "Comment les vidéos sont-elles sélectionnées ?"],
+    related: ["parcours", "decouvrir", "orientation"],
+  },
+  {
+    id: "debats", title: "AgriTerre Débats — Comprendre les grands enjeux", shortTitle: "Débats", path: "/debats", group: "acteurs",
+    description: "Dossiers pluralistes : définitions, données, positions documentées, consensus, désaccords et incertitudes.",
+    persona: "agridebat",
+    aiFocus: "Présenter les positions documentées sans caricature, distinguer niveaux de preuve et types de discours, signaler les fausses équivalences, ne jamais orienter l'opinion.",
+    sourceCategories: ["institution_fr", "recherche", "europe", "syndicat", "ong", "organisation_pro"],
+    extraSourceIds: ["ipcc", "efsa", "anses"],
+    suggestions: ["Quels sont les points de consensus et de désaccord sur l'irrigation ?", "Comment distinguer un résultat scientifique d'une position militante ?", "Que dit la réglementation européenne sur les nouvelles techniques génomiques ?"],
+    related: ["revendications", "organisations", "institutions", "comparateurs"],
+  },
+  {
+    id: "calendrier", title: "Calendrier agricole", shortTitle: "Calendrier", path: "/calendrier", group: "outils",
+    description: "Périodes indicatives des cultures et des élevages, événements, échéances officielles sourcées et rappels personnels.",
+    persona: "agricalendrier",
+    aiFocus: "Expliquer les périodes agricoles et les échéances en distinguant toujours calendrier indicatif et échéance officielle sourcée.",
+    sourceCategories: ["institution_fr", "recherche", "meteo_eau_sols"],
+    suggestions: ["Quand sème-t-on le blé tendre d'hiver ?", "Qu'est-ce que la mise à l'herbe ?", "Où trouver la date officielle de la déclaration PAC ?"],
+    related: ["cultures", "elevage", "meteo", "reglementation", "simulateur"],
+  },
+  {
+    id: "territoires", title: "AgriTerritoires — Les lieux du monde agricole", shortTitle: "Territoires", path: "/territoires", group: "territoires",
+    description: "Carte des établissements, instituts, organisations et lieux de découverte agricoles, avec fiches sourcées.",
+    persona: "agriterritoires",
+    aiFocus: "Répondre à partir des fiches de lieux vérifiées ; ne jamais inventer de lieu ni publier la localisation précise d'une exploitation privée.",
+    sourceCategories: ["institution_fr", "recherche", "orientation"],
+    suggestions: ["Quels instituts de recherche agricole sont référencés ?", "Quelles productions caractérisent la Bretagne ?", "Comment proposer la fiche d'une ferme pédagogique ?"],
+    related: ["carte", "france", "institutions", "observatoire"],
+  },
+  {
+    id: "parcours", title: "AgriTerre Parcours — Apprendre et progresser", shortTitle: "Parcours", path: "/parcours", group: "avenir",
+    description: "Parcours d'apprentissage, quiz, progression et carnet personnel, reliés aux fiches, expériences et métiers.",
+    persona: "agriparcours",
+    aiFocus: "Expliquer les leçons au niveau choisi, proposer des ressources, aider à construire un parcours, relier aux métiers et formations officielles.",
+    sourceCategories: ["orientation", "recherche", "institution_fr"],
+    suggestions: ["Par quel parcours commencer pour découvrir l'agriculture ?", "Quelle différence entre un BTSA et une licence professionnelle ?", "Explique-moi la photosynthèse simplement."],
+    related: ["orientation", "lab", "encyclopedie", "decouvrir", "videotheque"],
+  },
+  {
+    id: "assistant", title: "AgriTerre Assistant", shortTitle: "AgriTerre Assistant", path: "/assistant", group: "outils",
+    description: "L'assistant de toute la plateforme : il mobilise les connaissances de toutes les rubriques et garde un historique que vous contrôlez.",
+    persona: "agriterre",
+    aiFocus: "Question transversale : identifier les domaines, chercher dans toutes les rubriques, comparer sans inventer de consensus, orienter vers l'assistant spécialisé.",
+    sourceCategories: ["institution_fr", "recherche", "europe", "international", "recherche_environnement", "meteo_eau_sols", "bio"],
+    suggestions: ["Comment la sécheresse influence-t-elle la production de blé en France et quelles solutions existent ?", "Compare l'agriculture biologique française avec celle de l'Allemagne.", "Quels métiers pour travailler sur les sols ?"],
+    related: ["encyclopedie", "cultures", "elevage", "sols", "eau", "environnement", "sciences", "bio", "chiffres", "comparateurs", "reglementation", "orientation", "france", "europe", "monde"],
   },
   {
     id: "admin", title: "Administration", path: "/admin", group: "communaute",
