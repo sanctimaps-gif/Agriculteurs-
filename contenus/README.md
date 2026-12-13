@@ -74,3 +74,32 @@ Positions des acteurs dans les dossiers de débat (`/debats`). Une position n'es
   "verifieLe": "2026-12-13"
 }
 ```
+
+## `territoires-lieux.json`
+
+Lieux affichés sur la carte de `/territoires`. Chaque lieu a une source et une date de vérification.
+
+```json
+{
+  "id": "lycee-agricole-exemple",
+  "nom": "Nom officiel",
+  "type": "lycee",
+  "presentation": "Présentation rédigée par vous ou par la structure.",
+  "activites": ["formation", "exploitation du lycée"],
+  "productions": ["bovins lait"],
+  "commune": "Commune",
+  "region": "bretagne",
+  "lat": 48.11,
+  "lon": -1.68,
+  "positionExacte": false,
+  "exploitationPrivee": false,
+  "siteWeb": "https://…",
+  "horaires": "facultatif",
+  "source": "https://… (annuaire officiel ou site de la structure)",
+  "verifieLe": "2026-12-13"
+}
+```
+
+- `type` : voir `PLACE_TYPES` dans `src/lib/places/places.ts`.
+- `region` : identifiant de région (voir la rubrique France).
+- **Exploitations privées** : `exploitationPrivee: true`. Leur position n'est publiée au point près que si `positionExacte: true` **et** que l'exploitant l'a explicitement accepté ; sinon la carte n'affiche que le centre de la commune (coordonnées arrondies au centième, soit environ 1 km).
