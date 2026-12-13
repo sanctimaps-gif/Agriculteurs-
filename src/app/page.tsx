@@ -20,7 +20,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <PageShell sectionId="accueil" title="Explorer AgriTerre" noFavorite>
+      <PageShell sectionId="accueil" title="Explorer AgriTerre" noFavorite headingLevel={2}>
         <HomePersonalized />
         <h2 className="mt-12 text-2xl">Toutes les rubriques</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-4">

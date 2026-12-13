@@ -457,7 +457,7 @@ export const CROPS: Crop[] = [
       environnement: "Nombreux traitements fongicides contre le mildiou en conventionnel ; travail du sol intensif ; consommation d'eau d'irrigation.",
       reglementation: `Certification des plants (contrôles officiels), organismes réglementés (nématodes à kystes, bactéries de quarantaine). ${REG_PHYTO}`,
     },
-    related: [{ href: "/alimentation#legumes", label: "Filière légumes" }],
+    related: [{ href: "/alimentation#fruits", label: "Filière fruits, légumes et vins" }],
     sources: [ref("arvalis", "Arvalis couvre aussi la pomme de terre"), ref("agreste"), ref("franceagrimer"), ref("inrae")],
   },
   {
@@ -637,7 +637,7 @@ export const CROPS: Crop[] = [
       environnement: "Culture consommatrice de fongicides (y compris en bio avec le cuivre et le soufre) ; enjeux d'érosion sur les coteaux ; adaptation au changement climatique.",
       reglementation: `Droit des appellations (AOP, IGP, cahiers des charges INAO), autorisations de plantation (système européen), lutte obligatoire contre la flavescence dorée, règles d'étiquetage des vins. ${REG_PHYTO}`,
     },
-    related: [{ href: "/alimentation#vin", label: "Filière vin" }, { href: "/bio", label: "Viticulture biologique" }],
+    related: [{ href: "/alimentation#fruits", label: "Filière fruits, légumes et vins" }, { href: "/bio", label: "Viticulture biologique" }],
     sources: [ref("ifv"), ref("inao"), ref("franceagrimer"), ref("agreste"), ref("inrae")],
   },
   {

@@ -52,6 +52,7 @@ export function OrientationProject() {
 
   return (
     <div className="space-y-8">
+      <p className="rounded-xl bg-vert-clair p-3 text-sm">Votre projet est enregistré uniquement sur cet appareil : rien n&apos;est envoyé à AgriTerre, aucun compte ni identifiant Parcoursup n&apos;est demandé.</p>
       <section className="rounded-2xl border border-beige bg-white p-5" aria-labelledby="h-gouts">
         <h2 id="h-gouts" className="text-xl">1. Ce qui me plaît</h2>
         <p className="text-sm text-ardoise/80">Questionnaire facultatif : cochez ce qui vous attire. Il propose des pistes, pas un verdict.</p>

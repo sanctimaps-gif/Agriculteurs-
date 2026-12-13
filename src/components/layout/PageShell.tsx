@@ -11,6 +11,8 @@ interface Props {
   title?: string;
   intro?: ReactNode;
   breadcrumbs?: { label: string; href?: string }[];
+  /** Niveau du titre : 2 quand la page a déjà un h1 (accueil). */
+  headingLevel?: 1 | 2;
   children: ReactNode;
   /** Masquer le bouton favori (pages utilitaires) */
   noFavorite?: boolean;
@@ -21,7 +23,8 @@ interface Props {
  * Gabarit commun de toutes les pages : fil d'Ariane, titre, favori, historique,
  * et l'assistant IA contextuel de la rubrique (exigence fondamentale).
  */
-export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFavorite, wide }: Props) {
+export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFavorite, wide, headingLevel = 1 }: Props) {
+  const H = headingLevel === 2 ? "h2" : "h1";
   const section = getSection(sectionId);
   const persona = getPersona(section.persona);
   const pageTitle = title ?? section.title;
@@ -43,7 +46,7 @@ export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFa
           </ol>
         </nav>
         <div className="mt-3 flex flex-wrap items-start gap-3">
-          <h1 className="flex-1 text-3xl font-semibold md:text-4xl">{pageTitle}</h1>
+          <H className="flex-1 text-3xl font-semibold md:text-4xl">{pageTitle}</H>
           {!noFavorite && <FavoriteButton title={pageTitle} />}
         </div>
         {intro && <div className="mt-3 max-w-3xl text-lg text-ardoise/90">{intro}</div>}

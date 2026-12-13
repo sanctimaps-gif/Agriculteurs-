@@ -46,4 +46,22 @@ export const FEATURES: Feature[] = [
   // Lot 6
   { id: "orientation", name: "AgriOrientation", lot: 6, status: "operationnel", detail: "22 métiers, 8 diplômes, liens officiels uniquement (ONISEP, Chlorofil, Parcoursup racine)." },
   { id: "projet-avenir", name: "Mon projet d'avenir", lot: 6, status: "operationnel", detail: "Questionnaire facultatif, métiers retenus, étapes, notes, export JSON — stocké uniquement sur l'appareil." },
+  // Lot 7
+  { id: "ai-engine-test", name: "Moteur IA testé de bout en bout", lot: 7, status: "operationnel", detail: "Test automatisé contre un serveur simulant l'API : prompt système, outil documentaire, recherche web restreinte aux domaines autorisés, citations, fin de flux." },
+  { id: "sources-check", name: "Vérification automatique des sources", lot: 7, status: "operationnel", detail: "Script npm run sources:check (HEAD puis GET, délai 15 s) produisant un rapport JSON. Les statuts du registre ne sont mis à jour qu'après relecture humaine." },
+  { id: "vector-search", name: "Recherche vectorielle (pgvector, embeddings)", lot: 7, status: "en_cours", detail: "Tables et index pgvector prêts dans les migrations ; le pipeline d'ingestion et de calcul d'embeddings n'est pas encore implémenté. La recherche actuelle est plein texte (BM25)." },
+  // Lot 8
+  { id: "outils", name: "Calculateurs professionnels", lot: 8, status: "operationnel", detail: "Conversions, surface GPS, volumes, rendement, densité de semis, besoins d'irrigation (ETc), marge brute et scénarios, bouillie et apports d'engrais. Formules testées ; résultats indicatifs, sans valeur de conseil." },
+  { id: "meteo", name: "Météo agricole", lot: 8, status: "operationnel", detail: "Prévisions 7 jours Open-Meteo (pluie, ET0, vent, gel), alertes indicatives gel, vent > 19 km/h (traitements), fortes pluies. Source et heure affichées. Usage commercial : clé Open-Meteo requise.", requires: "Aucune clé pour un usage non commercial" },
+  { id: "exploitation", name: "Gestion d'exploitation", lot: 8, status: "operationnel", detail: "Parcelles, interventions, registre CSV, sauvegarde/restauration JSON — données privées stockées uniquement sur l'appareil. Synchronisation chiffrée par compte : à configurer (Supabase)." },
+  // Lot 9
+  { id: "carte", name: "Cartographie", lot: 9, status: "operationnel", detail: "Carte OpenStreetMap, régions métropolitaines (IGN Admin Express via france-geojson) reliées aux fiches régionales, sièges d'institutions." },
+  { id: "communaute", name: "Communauté modérée", lot: 9, status: "a_configurer", detail: "Publication réservée aux membres, statut de modération, signalement, charte. Aucune géolocalisation précise.", requires: "Supabase (tables posts, reports, RLS)" },
+  // Lot 10
+  { id: "savoirs", name: "Sols, eau, environnement, sciences, alimentation, réglementation", lot: 10, status: "operationnel", detail: "Six dossiers sourcés distinguant faits, règles juridiques (UE / France), débats et propositions." },
+  { id: "actualites", name: "Actualités (flux RSS/Atom)", lot: 10, status: "a_configurer", detail: "Agrégateur de titres avec source, date et lien vers l'original ; aucun flux n'est déclaré par défaut.", requires: "NEWS_FEEDS" },
+  { id: "assistants-page", name: "Annuaire des assistants IA", lot: 10, status: "operationnel", detail: "14 assistants : périmètre, limites, outils, sources prioritaires, rubriques." },
+  { id: "bibliotheque", name: "Bibliothèque et registre des sources", lot: 10, status: "operationnel", detail: "Registre filtrable (catégorie, niveau, statut, API), études citées avec DOI, collections." },
+  { id: "admin", name: "Tableau de bord qualité", lot: 10, status: "operationnel", detail: "Lecture seule : statut des sources, rubriques peu sourcées, fonctionnalités. Édition et modération : rôle administrateur Supabase requis." },
+  { id: "e2e", name: "Tests de bout en bout et accessibilité", lot: 10, status: "operationnel", detail: "Playwright : parcours des rubriques, recherche, outils, assistant ; contrôles d'accessibilité de base." },
 ];
