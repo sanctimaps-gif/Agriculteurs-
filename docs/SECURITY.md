@@ -21,6 +21,12 @@
 - Recherche web limitée aux domaines du registre autorisés pour la rubrique.
 - Les fichiers analysés ne sont pas stockés. La journalisation des échanges est désactivée par défaut (`AI_LOGGING=off`) et ne conserve aucune donnée d'identification.
 
+## Mes assistants (documents personnels)
+
+- Les fichiers sont lus et stockés dans le navigateur (IndexedDB) ; rien n'est envoyé lors de l'ajout.
+- En mode IA rédigée, seuls la question et au plus 8 passages sont transmis ; la route `/api/mes-sources` valide la taille de chaque champ, applique une limite de débit (30 requêtes / 10 min) et ne journalise rien.
+- Le contenu des documents est encadré comme donnée (protection contre l'injection d'instructions) ; les consignes de l'utilisateur sont placées après les règles et ne peuvent pas les lever.
+
 ## Navigateur
 
 - En-têtes : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (caméra et micro désactivés).

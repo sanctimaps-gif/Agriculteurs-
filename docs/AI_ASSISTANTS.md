@@ -33,6 +33,26 @@ AgriTerre comporte **14 assistants spécialisés** (`src/lib/ai/personas.ts`) et
 | **AgriInstitutions** — Institutions, syndicats, ONG, politiques | Institutions publiques, syndicats agricoles, organisations professionnelles, ONG, positions et revendications, politiques agricoles. |
 | **AgriData** — Statistiques et comparaisons | Indicateurs, séries historiques, comparaisons entre pays et systèmes, méthodologie statistique. |
 
+## Mes assistants : IA sur vos propres documents
+
+Page `/assistants/mes-assistants`. Chaque personne peut créer ses propres assistants et leur donner ses documents ; ils répondent **uniquement** à partir de ces documents.
+
+| | Mode hors ligne | Mode IA rédigée |
+|---|---|---|
+| Connexion | aucune | le serveur AgriTerre puis l'API Claude |
+| Ce qui part de l'appareil | rien | la question, l'historique récent et au plus 8 passages (2 000 caractères chacun) |
+| Réponse | phrases tirées mot pour mot des documents, avec leur référence | texte rédigé, chaque affirmation reliée à un passage (citations natives de l'API, avec numéro de page) |
+| Disponible dans la démo statique | oui | non |
+
+Fonctionnement :
+
+1. **Lecture des fichiers dans le navigateur** (`src/lib/private-ai/extract.ts`) : PDF avec pdf.js (texte page par page), Word `.docx` avec mammoth, texte, Markdown, CSV, HTML. Les PDF scannés sans couche texte sont refusés avec un message (pas d'OCR).
+2. **Stockage local** (`src/lib/private-ai/db.ts`, IndexedDB) : assistants et textes restent sur l'appareil ; export / import d'un assistant en JSON pour changer d'appareil ou le partager.
+3. **Recherche locale** (`src/lib/private-ai/retrieve.ts`) : découpage en passages d'environ 1 200 caractères sans franchir les pages, index BM25 en mémoire.
+4. **Rédaction** (`src/lib/ai/private-engine.ts`, route `/api/mes-sources`) : aucun outil, aucune recherche web, aucune base AgriTerre. Les passages sont envoyés comme documents citables ; le prompt impose de ne rien ajouter qui ne soit dans les documents et de dire quand ils ne permettent pas de répondre. Les consignes de l'utilisateur règlent le ton et la forme mais ne peuvent pas lever ces règles. Rien n'est journalisé côté serveur.
+
+Limites : la recherche est lexicale (mots communs entre la question et le texte) ; une question formulée avec des mots très différents du document peut ne rien trouver. Le mode IA rédigée nécessite un accès à l'API Claude : une IA générative entièrement locale (modèle téléchargé dans le navigateur) n'est pas intégrée.
+
 ## Configuration
 
 | Variable | Rôle |

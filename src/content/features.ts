@@ -64,4 +64,6 @@ export const FEATURES: Feature[] = [
   { id: "bibliotheque", name: "Bibliothèque et registre des sources", lot: 10, status: "operationnel", detail: "Registre filtrable (catégorie, niveau, statut, API), études citées avec DOI, collections." },
   { id: "admin", name: "Tableau de bord qualité", lot: 10, status: "operationnel", detail: "Lecture seule : statut des sources, rubriques peu sourcées, fonctionnalités. Édition et modération : rôle administrateur Supabase requis." },
   { id: "e2e", name: "Tests de bout en bout et accessibilité", lot: 10, status: "operationnel", detail: "Playwright : parcours des rubriques, recherche, outils, assistant ; contrôles d'accessibilité de base." },
+  // Lot 11
+  { id: "mes-assistants", name: "Mes assistants (IA sur vos propres documents)", lot: 11, status: "operationnel", detail: "Création d'assistants personnels nourris de vos PDF, Word, textes, Markdown, CSV ou HTML. Documents lus et stockés sur l'appareil (IndexedDB). Mode hors ligne : extraits exacts, sans aucune connexion. Mode IA rédigée : seuls les passages pertinents sont envoyés, sans recherche web, avec citations par page. Export / import d'un assistant. PDF scannés (sans texte) non pris en charge.", requires: "Mode IA rédigée : ANTHROPIC_API_KEY (déploiement serveur)" },
 ];

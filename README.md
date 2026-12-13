@@ -14,6 +14,7 @@ Plateforme consacrée à l'agriculture française, européenne et mondiale : enc
 - **Dossiers sourcés** : France, Europe et PAC, monde, institutions, organisations, OGM/NGT, bio et conventionnel, sols, eau, environnement, sciences, alimentation, réglementation. Chaque partie est étiquetée fait, règle juridique, débat ou proposition.
 - **Outils** : 8 calculateurs, gestion d'exploitation locale (registre CSV), suivi de conversion bio, projet d'orientation.
 - **14 assistants IA**, avec recherche limitée aux sources autorisées et citations.
+- **Mes assistants** : créez vos propres IA à partir de vos documents (PDF, Word, textes). Elles répondent uniquement à partir de ces sources, avec un mode entièrement hors ligne.
 - **Registre de 121 sources** avec statut de vérification honnête.
 
 ## Démarrage rapide

@@ -66,6 +66,18 @@ export function Markdown({ text, className = "" }: { text: string; className?: s
   const blocks: ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let para: string[] = [];
+  let quote: string[][] | null = null;
+  const flushQuote = () => {
+    if (quote) {
+      const k = `q${blocks.length}`;
+      blocks.push(
+        <blockquote key={k} className="my-3 border-l-4 border-agri/50 pl-3">
+          {quote.filter((q) => q.length).map((q, i) => <p key={i}>{inline(q.join(" "), `${k}-${i}`)}</p>)}
+        </blockquote>,
+      );
+      quote = null;
+    }
+  };
   const flushPara = () => {
     if (para.length) {
       blocks.push(<p key={`p${blocks.length}`}>{inline(para.join(" "), `p${blocks.length}`)}</p>);
@@ -84,6 +96,16 @@ export function Markdown({ text, className = "" }: { text: string; className?: s
     const h = /^(#{1,4})\s+(.*)$/.exec(line);
     const ul = /^\s*[-*•]\s+(.*)$/.exec(line);
     const ol = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+    const bq = /^\s*>\s?(.*)$/.exec(line);
+    if (bq) {
+      flushPara();
+      flushList();
+      if (!quote) quote = [[]];
+      if (bq[1].trim()) quote[quote.length - 1].push(bq[1].trim());
+      else quote.push([]);
+      continue;
+    }
+    flushQuote();
     if (!line.trim()) {
       flushPara();
       flushList();
@@ -106,6 +128,7 @@ export function Markdown({ text, className = "" }: { text: string; className?: s
       para.push(line.trim());
     }
   }
+  flushQuote();
   flushPara();
   flushList();
   return <div className={`prose-agri ${className}`}>{blocks}</div>;

@@ -49,6 +49,13 @@ Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
 | `agriterre:bio-conversion` | étapes cochées du suivi de conversion bio |
 | `agriterre:meteo-lieu` | dernier lieu météo (nom, coordonnées arrondies à 0,01°) |
 
+Base IndexedDB `agriterre-mes-assistants` (Mes assistants) :
+
+| Magasin | Contenu |
+|---|---|
+| `assistants` | id, name, description, instructions, createdAt, updatedAt |
+| `documents` | id, assistantId (index), name, mediaType, size, addedAt, pages (texte extrait, une entrée par page) |
+
 Chaque outil propose l'export (JSON ou CSV) et l'effacement complet de ses données.
 
 ## 3. Contenus versionnés (`src/content/`)
