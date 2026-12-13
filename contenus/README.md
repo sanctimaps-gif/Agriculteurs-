@@ -33,3 +33,44 @@ Une entrée par vidéo dans `videos`. Seules les vidéos dont la diffusion est a
 - `categorie` : une des catégories listées dans `src/lib/videos/catalog.ts`.
 - `sourceUrl` : page de la vidéo sur YouTube, Vimeo, Dailymotion ou toute autre plateforme. Les trois premières sont lues avec leur lecteur intégré officiel (YouTube en mode « sans cookie »), chargé seulement quand le visiteur clique ; les autres sont proposées en lien.
 - `verifieLe` : date à laquelle vous avez vérifié que la vidéo est toujours en ligne.
+
+## `debats-positions.json`
+
+Positions des acteurs dans les dossiers de débat (`/debats`). Une position n'est publiée que si elle renvoie à un **document original** de l'organisation.
+
+```json
+{
+  "id": "ogm-organisation-2025",
+  "dossier": "ogm-ngt",
+  "organisation": "Nom exact de l'organisation",
+  "typeActeur": "syndicat",
+  "date": "2025-02-01",
+  "documentTitre": "Titre du communiqué, rapport ou avis",
+  "documentUrl": "https://site-officiel/…",
+  "resume": "Résumé fidèle, rédigé par vous.",
+  "arguments": ["Argument 1", "Argument 2"],
+  "citationCourte": "Courte citation exacte entre guillemets (facultatif, si autorisée).",
+  "reponses": ["id-d-une-autre-position"],
+  "verifieLe": "2026-12-13"
+}
+```
+
+`typeActeur` : `institution`, `syndicat`, `ong`, `chercheurs` ou `interprofession`. `dossier` : identifiant d'un dossier existant (voir `src/lib/debates/dossiers.ts`).
+
+## `calendrier-echeances.json`
+
+Échéances officielles affichées dans `/calendrier`. Une date n'est publiée qu'avec sa source officielle.
+
+```json
+{
+  "id": "pac-declaration-2027",
+  "titre": "Date limite de la déclaration PAC",
+  "date": "2027-05-15",
+  "dateFin": null,
+  "territoire": "France",
+  "anneeValidite": 2027,
+  "sourceTitre": "Page officielle du ministère de l'Agriculture",
+  "sourceUrl": "https://agriculture.gouv.fr/…",
+  "verifieLe": "2026-12-13"
+}
+```
