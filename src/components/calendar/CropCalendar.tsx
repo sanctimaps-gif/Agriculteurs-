@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Download, Trash2 } from "lucide-react";
-import { useLocal } from "@/lib/local-store";
+import { KEYS, useLocal } from "@/lib/local-store";
 import { CROP_CALENDARS, MONTHS, PHASE_STYLE, toIcs, type PersonalEvent, type PhaseKind } from "@/lib/calendar/calendar";
 
 export function CropCalendar() {
@@ -13,13 +13,16 @@ export function CropCalendar() {
   const [onlyMine, setOnlyMine] = useState(false);
   const [events, setEvents] = useLocal<PersonalEvent[]>("agriterre:calendrier-evenements", []);
   const [ev, setEv] = useState({ date: new Date().toISOString().slice(0, 10), title: "", note: "", reminder: "" });
+  const [farm] = useLocal<{ parcelles?: { id: string; nom: string }[]; interventions?: { id: string; date: string; parcelleId: string; type: string; produit: string }[] }>(KEYS.farm, {});
+  const [withFarm, setWithFarm] = useState(true);
+  const interventions = (farm.interventions ?? []).map((i) => ({ id: `carnet-${i.id}`, date: i.date, title: `${i.type} — ${farm.parcelles?.find((p) => p.id === i.parcelleId)?.nom ?? "parcelle"}`, note: i.produit ? `Carnet d'exploitation : ${i.produit}` : "Carnet d'exploitation", reminderDays: null }));
   const month = new Date().getMonth() + 1;
   const rows = CROP_CALENDARS.filter((c) => (!onlyMine || mine.includes(c.name)) && (!q || c.name.toLowerCase().includes(q.toLowerCase())));
   const sel = "rounded-lg border border-ardoise/20 bg-white px-2 py-1.5 text-sm";
 
   function exportIcs() {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([toIcs(events)], { type: "text/calendar;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob([toIcs(withFarm ? [...events, ...interventions] : events)], { type: "text/calendar;charset=utf-8" }));
     a.download = "agriterre-calendrier.ics"; a.click(); URL.revokeObjectURL(a.href);
   }
 
@@ -70,7 +73,14 @@ export function CropCalendar() {
           <label>Rappel<br /><select className={sel} value={ev.reminder} onChange={(e) => setEv({ ...ev, reminder: e.target.value })}><option value="">Aucun</option><option value="1">1 jour avant</option><option value="3">3 jours avant</option><option value="7">7 jours avant</option></select></label>
           <button className="rounded-full bg-agri px-4 py-2 font-semibold text-white">Ajouter</button>
         </form>
-        {events.length > 0 && (
+        {interventions.length > 0 && (
+          <div className="mt-3 rounded-xl bg-vert-clair p-3 text-sm">
+            <p className="font-semibold">Interventions de mon <Link className="underline" href="/exploitation">carnet d&apos;exploitation</Link> ({interventions.length})</p>
+            <ul className="mt-1 max-h-40 overflow-auto">{interventions.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20).map((x) => <li key={x.id}>{new Date(x.date).toLocaleDateString("fr-FR")} — {x.title}</li>)}</ul>
+            <label className="mt-1 flex items-center gap-1"><input type="checkbox" checked={withFarm} onChange={(e) => setWithFarm(e.target.checked)} /> Inclure ces interventions dans l&apos;export agenda</label>
+          </div>
+        )}
+        {(events.length > 0 || interventions.length > 0) && (
           <>
             <ul className="mt-3 divide-y divide-beige text-sm">{events.map((x) => (
               <li key={x.id} className="flex items-center gap-2 py-1.5"><span className="w-28 tabular-nums">{new Date(x.date).toLocaleDateString("fr-FR")}</span><span className="flex-1"><strong>{x.title}</strong>{x.note ? ` — ${x.note}` : ""}{x.reminderDays !== null ? ` (rappel J-${x.reminderDays})` : ""}</span>

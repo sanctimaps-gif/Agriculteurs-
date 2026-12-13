@@ -44,3 +44,12 @@ describe("AgriVision", () => {
     expect(sanitize(many).hypotheses).toHaveLength(4);
   });
 });
+
+import { matchFiches } from "@/components/vision/Vision";
+describe("passerelle Vision → Encyclopédie", () => {
+  it("relie les fiches citées dans l'analyse, sans tenir compte des accents", () => {
+    const r = { observations: ["Feuilles de ble tendre jaunies"], hypotheses: [{ libelle: "Rouille sur blé", statut: "hypothese" as const, confiance: "faible" as const, indices: [] }], qualite_image: "", a_verifier: [], conseil: "", hors_sujet: false };
+    const m = matchFiches(r, [{ name: "Blé tendre", href: "/a" }, { name: "Maïs", href: "/b" }]);
+    expect(m.map((x) => x.href)).toEqual(["/a"]);
+  });
+});

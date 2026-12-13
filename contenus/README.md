@@ -26,6 +26,7 @@ Une entrée par vidéo dans `videos`. Seules les vidéos dont la diffusion est a
   "chapitres": [{ "debutSecondes": 0, "titre": "Introduction" }],
   "resume": "Résumé rédigé par vous (facultatif).",
   "documents": [{ "titre": "Fiche associée", "url": "https://…" }],
+  "parcours": ["sols-eau"],
   "verifieLe": "2026-12-13"
 }
 ```

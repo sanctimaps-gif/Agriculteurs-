@@ -10,7 +10,7 @@ import { EMPTY_PROFILE, INTERESTS, PATHS, STEP_LABEL, pathProgress, recommend, s
 interface NoteItem { id: string; kind: "note" | "ressource" | "question" | "projet"; title: string; url?: string; text: string; at: string }
 const KIND_LABEL = { note: "Note", ressource: "Ressource", question: "Question", projet: "Projet" } as const;
 
-export function Learning() {
+export function Learning({ videos = [] }: { videos?: { id: string; titre: string; parcours: string[] }[] }) {
   const [profile, setProfile] = useLocal<LearningProfile>("agriterre:parcours-profil", EMPTY_PROFILE);
   const [manualArr, setManual] = useLocal<string[]>("agriterre:parcours-etapes", []);
   const [visitedLog, setVisitedLog] = useLocal<string[]>("agriterre:parcours-visites", []);
@@ -77,6 +77,7 @@ export function Learning() {
                       </li>
                     );
                   })}</ol>
+                  {videos.some((v) => v.parcours.includes(p.id)) && <p className="mt-2 text-xs">Vidéos associées : {videos.filter((v) => v.parcours.includes(p.id)).map((v, i) => <span key={v.id}>{i > 0 && " · "}<Link className="underline" href={`/videotheque#${v.id}`}>{v.titre}</Link></span>)}</p>}
                 </div>
               )}
             </li>

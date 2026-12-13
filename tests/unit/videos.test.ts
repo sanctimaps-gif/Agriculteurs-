@@ -21,3 +21,10 @@ describe("vidéothèque", () => {
     expect(embedUrl("https://exemple.fr/video")).toBeNull();
   });
 });
+
+import { PATHS } from "@/lib/learning/paths";
+describe("passerelle Vidéothèque → Parcours", () => {
+  it("chaque vidéo référence des parcours existants", () => {
+    for (const v of VIDEOS) for (const p of v.parcours) expect(PATHS.some((x) => x.id === p), `${v.id} → ${p}`).toBe(true);
+  });
+});

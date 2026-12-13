@@ -5,9 +5,10 @@ import { PERSONAS, COMMON_RULES } from "@/lib/ai/personas";
 import { allowedDomains, buildSystemPrompt, getAssistantConfig } from "@/lib/ai/assistant-config";
 
 describe("Assistants IA", () => {
-  it("définit les 14 assistants du cahier des charges", () => {
+  it("définit les 14 assistants du cahier des charges et les 11 des modules d'extension", () => {
     expect(PERSONAS.map((p) => p.id).sort()).toEqual(
-      ["agribio", "agridata", "agrieconomie", "agrieducation", "agrielevage", "agrienvironnement", "agriexpert", "agriinstitutions", "agrijuridique", "agrimeteo", "agrimetiers", "agrimonde", "agrisol", "agrialimentation"].sort(),
+      ["agribio", "agridata", "agrieconomie", "agrieducation", "agrielevage", "agrienvironnement", "agriexpert", "agriinstitutions", "agrijuridique", "agrimeteo", "agrimetiers", "agrimonde", "agrisol", "agrialimentation",
+        "agridirect", "agrilab", "agrisimulateur", "agrivision", "agrivideo", "agridebat", "agricalendrier", "agriterritoires", "agriparcours", "agricomparateur", "agriterre"].sort(),
     );
   });
   it("chaque rubrique a un assistant avec des sources et des suggestions", () => {

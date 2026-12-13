@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
 import { STATIC_DEMO, withBase } from "@/lib/runtime";
@@ -23,7 +24,16 @@ async function prepare(file: File): Promise<{ data: string; preview: string }> {
   return { data: url.split(",")[1], preview: url };
 }
 
-function ResultView({ r }: { r: VisionResult }) {
+export interface FicheLink { name: string; href: string }
+const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Passerelle Vision → Encyclopédie : fiches dont le nom apparaît dans l'analyse. */
+export function matchFiches(r: VisionResult, fiches: FicheLink[]) {
+  const text = norm([...r.observations, ...r.hypotheses.map((h) => h.libelle)].join(" "));
+  return fiches.filter((f) => new RegExp(`\\b${norm(f.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text)).slice(0, 5);
+}
+
+function ResultView({ r, fiches = [] }: { r: VisionResult; fiches?: FicheLink[] }) {
+  const linked = matchFiches(r, fiches);
   if (r.hors_sujet) return <p className="text-sm">Cette image ne semble pas concerner l&apos;agriculture : aucune analyse n&apos;a été produite.</p>;
   return (
     <div className="space-y-3 text-sm">
@@ -39,12 +49,13 @@ function ResultView({ r }: { r: VisionResult }) {
       <p><strong>Qualité de l&apos;image :</strong> {r.qualite_image}</p>
       {r.a_verifier.length > 0 && <div><h3 className="font-semibold">À vérifier / à qui s&apos;adresser</h3><ul className="list-disc pl-5">{r.a_verifier.map((o, i) => <li key={i}>{o}</li>)}</ul></div>}
       <p className="rounded-lg bg-vert-clair p-2">{r.conseil}</p>
+      {linked.length > 0 && <p>Fiches AgriTerre liées : {linked.map((f, i) => <span key={f.href}>{i > 0 && " · "}<Link className="underline" href={f.href}>{f.name}</Link></span>)}</p>}
       <p className="text-xs text-ardoise/70">Analyse automatique d&apos;une seule photo : elle ne remplace ni un diagnostic au champ, ni une analyse de laboratoire, ni l&apos;avis d&apos;un conseiller ou d&apos;un vétérinaire. Aucun produit de traitement n&apos;est recommandé.</p>
     </div>
   );
 }
 
-export function Vision() {
+export function Vision({ fiches = [] }: { fiches?: FicheLink[] }) {
   const [configured, setConfigured] = useState<boolean | null>(STATIC_DEMO ? false : null);
   const [category, setCategory] = useState<VisionCategory>("plante");
   const [context, setContext] = useState("");
@@ -112,7 +123,7 @@ export function Vision() {
         </div>
         <div className="rounded-2xl border border-beige bg-white p-4" aria-live="polite">
           <h2 className="text-xl font-semibold">Résultat</h2>
-          {result ? <div className="mt-2"><ResultView r={result} /></div> : <p className="mt-2 text-sm text-ardoise/70">Le résultat apparaîtra ici, en séparant ce qui est visible des interprétations possibles.</p>}
+          {result ? <div className="mt-2"><ResultView r={result} fiches={fiches} /></div> : <p className="mt-2 text-sm text-ardoise/70">Le résultat apparaîtra ici, en séparant ce qui est visible des interprétations possibles.</p>}
         </div>
       </div>
       {history.length > 0 && (
@@ -121,7 +132,7 @@ export function Vision() {
             <button type="button" onClick={() => setHistory([])} className="text-sm text-red-800 underline">Tout effacer</button></div>
           <ul className="mt-2 divide-y divide-beige">{history.map((h) => (
             <li key={h.id} className="flex items-start gap-2 py-2 text-sm">
-              <details className="flex-1"><summary className="cursor-pointer">{new Date(h.date).toLocaleString("fr-FR")} · {VISION_CATEGORIES[h.category]}{h.context ? ` · ${h.context}` : ""}</summary><div className="mt-2"><ResultView r={h.result} /></div></details>
+              <details className="flex-1"><summary className="cursor-pointer">{new Date(h.date).toLocaleString("fr-FR")} · {VISION_CATEGORIES[h.category]}{h.context ? ` · ${h.context}` : ""}</summary><div className="mt-2"><ResultView r={h.result} fiches={fiches} /></div></details>
               <button type="button" aria-label="Supprimer cette analyse" onClick={() => setHistory(history.filter((x) => x.id !== h.id))} className="p-1 text-ardoise/60 hover:text-red-700"><Trash2 size={16} /></button>
             </li>))}
           </ul>

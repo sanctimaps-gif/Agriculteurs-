@@ -25,6 +25,8 @@ export const Video = z.object({
   chapitres: z.array(z.object({ debutSecondes: z.number().int().min(0), titre: z.string().max(120) })).default([]),
   resume: z.string().max(4000).optional(),
   documents: z.array(z.object({ titre: z.string().max(200), url })).default([]),
+  /** Parcours d'apprentissage où la vidéo est proposée (identifiants de src/lib/learning/paths.ts) */
+  parcours: z.array(z.string()).default([]),
   verifieLe: date,
 });
 export type Video = z.infer<typeof Video>;
