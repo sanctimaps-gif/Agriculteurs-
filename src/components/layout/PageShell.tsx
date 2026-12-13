@@ -17,13 +17,15 @@ interface Props {
   /** Masquer le bouton favori (pages utilitaires) */
   noFavorite?: boolean;
   wide?: boolean;
+  /** La page affiche elle-même l'assistant (pas de bouton flottant) */
+  inlineAssistant?: boolean;
 }
 
 /**
  * Gabarit commun de toutes les pages : fil d'Ariane, titre, favori, historique,
  * et l'assistant IA contextuel de la rubrique (exigence fondamentale).
  */
-export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFavorite, wide, headingLevel = 1 }: Props) {
+export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFavorite, wide, headingLevel = 1, inlineAssistant }: Props) {
   const H = headingLevel === 2 ? "h2" : "h1";
   const section = getSection(sectionId);
   const persona = getPersona(section.persona);
@@ -52,7 +54,7 @@ export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFa
         {intro && <div className="mt-3 max-w-3xl text-lg text-ardoise/90">{intro}</div>}
         <div className="mt-8">{children}</div>
       </div>
-      <SectionAssistant
+      {!inlineAssistant && <SectionAssistant
         meta={{
           sectionId: section.id,
           sectionTitle: section.shortTitle ?? section.title,
@@ -62,7 +64,7 @@ export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFa
           suggestions: section.suggestions,
           limits: persona.limits,
         }}
-      />
+      />}
     </>
   );
 }

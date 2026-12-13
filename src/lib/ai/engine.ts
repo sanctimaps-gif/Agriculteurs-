@@ -1,4 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { getSection } from "@/content/sections";
+import { orchestratorInstructions, routeQuestion, type ResponseMode } from "./orchestrator";
 import type { SourceRef } from "@/lib/types";
 import { searchPassages } from "@/lib/search/corpus";
 import { WB_INDICATORS, fetchSeries, latestByCountry } from "@/lib/data/worldbank";
@@ -32,6 +34,8 @@ export interface ChatInput {
   messages: { role: "user" | "assistant"; content: string }[];
   attachment?: { name: string; mediaType: string; data: string } | null; // base64
   webSearch: boolean;
+  /** Mode de réponse (AgriTerre Assistant) */
+  responseMode?: ResponseMode;
 }
 
 export function isAiConfigured(): boolean {
@@ -175,6 +179,15 @@ export async function runAssistant(input: ChatInput, emit: (e: EngineEvent) => v
     return;
   }
 
+  // AgriTerre Assistant : un moteur partagé qui mobilise les contextes des assistants spécialisés.
+  const isOrchestrator = cfg.section.id === "assistant";
+  const lastUser = [...input.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const routes = isOrchestrator ? routeQuestion(lastUser) : [];
+  if (isOrchestrator) {
+    emit({ type: "status", message: routes.length ? `Domaines mobilisés : ${routes.map((r) => r.personaName).join(", ")}` : "Recherche dans toutes les rubriques" });
+    cfg.searchSections = [...new Set([...cfg.searchSections, ...routes.flatMap((r) => [r.sectionId, ...(getSection(r.sectionId).related ?? [])])])];
+  }
+  const orchestration = isOrchestrator ? orchestratorInstructions(routes, input.responseMode ?? "detaillee") : "";
   const system = buildSystemPrompt(cfg) + (hasDocs ? "\n\nBASE DOCUMENTAIRE PRIORITAIRE : des documents ont été choisis pour toi par les responsables d'AgriTerre. Consulte d'abord l'outil documents_fournis et privilégie ces documents ; signale clairement quand une information vient d'une autre source." : "");
   const client = new Anthropic();
 
@@ -214,7 +227,7 @@ export async function runAssistant(input: ChatInput, emit: (e: EngineEvent) => v
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         output_config: { effort: "medium" },
-        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }, ...(orchestration ? [{ type: "text" as const, text: orchestration }] : [])],
         tools,
         messages,
       },

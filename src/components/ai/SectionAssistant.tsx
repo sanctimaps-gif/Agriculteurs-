@@ -2,9 +2,10 @@
 
 import { STATIC_DEMO, withBase } from "@/lib/runtime";
 import { useEffect, useRef, useState } from "react";
-import { Bot, ExternalLink, FileText, History, Loader2, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Bot, Download, ExternalLink, FileText, History, Loader2, Paperclip, Pencil, Send, Sparkles, Trash2, X } from "lucide-react";
 import { Markdown } from "@/components/ui/Markdown";
 import type { SearchMode } from "@/lib/ai/assistant-config";
+import { RESPONSE_MODES, type ResponseMode } from "@/lib/ai/response-modes";
 
 export interface AssistantMeta {
   sectionId: string;
@@ -66,7 +67,17 @@ function dedupe(c: Citation[]): Citation[] {
   });
 }
 
-export function SectionAssistant({ meta, variant = "floating" }: { meta: AssistantMeta; variant?: "floating" | "inline" }) {
+/** Export Markdown d'une conversation (questions, réponses, références). */
+export function conversationToMarkdown(c: { title: string; updatedAt: number; messages: { role: string; content: string; citations?: { title: string; url: string }[] }[] }) {
+  const lines = [`# ${c.title}`, "", `Conversation AgriTerre — ${new Date(c.updatedAt).toLocaleString("fr-FR")}`, ""];
+  for (const m of c.messages) {
+    lines.push(m.role === "user" ? "## Question" : "## Réponse", "", m.content, "");
+    if (m.citations?.length) lines.push("Références :", ...m.citations.map((x) => `- ${x.title} — ${x.url}`), "");
+  }
+  return lines.join("\n");
+}
+
+export function SectionAssistant({ meta, variant = "floating", orchestrator = false }: { meta: AssistantMeta; variant?: "floating" | "inline"; orchestrator?: boolean }) {
   const [open, setOpen] = useState(variant === "inline");
   const [convs, setConvs] = useState<Conversation[]>(() => (typeof window === "undefined" ? [] : loadConvs(meta.sectionId)));
   const [current, setCurrent] = useState<Conversation | null>(null);
@@ -75,6 +86,8 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
   const [web, setWeb] = useState(true);
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [responseMode, setResponseMode] = useState<ResponseMode>("detaillee");
+  const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [attachment, setAttachment] = useState<{ name: string; mediaType: string; data: string } | null>(null);
   const [attachError, setAttachError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -131,7 +144,10 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
     if (STATIC_DEMO) {
       try {
         const [{ searchPassages }, { getAssistantConfig }] = await Promise.all([import("@/lib/search/corpus"), import("@/lib/ai/assistant-config")]);
-        const passages = searchPassages(q, { sections: getAssistantConfig(meta.sectionId).searchSections, limit: 5 });
+        const routes = orchestrator ? (await import("@/lib/ai/orchestrator")).routeQuestion(q) : [];
+        const sections = orchestrator ? undefined : getAssistantConfig(meta.sectionId).searchSections;
+        const passages = searchPassages(q, { sections, limit: 5 });
+        const routing = routes.length ? `**Domaines identifiés :** ${routes.map((r) => `[${r.personaName} — ${r.sectionTitle}](${withBase(r.path)})`).join(" · ")}\n\n` : "";
         // Documents fournis à l'assistant par les responsables d'AgriTerre (recherche dans le navigateur).
         let docPart = "";
         const docCitations: Citation[] = [];
@@ -148,6 +164,7 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
           }
         }
         const text =
+          routing +
           docPart +
           "**Version de démonstration statique : l'IA n'est pas disponible ici** (aucun serveur). " +
           "Voici les passages de la bibliothèque AgriTerre les plus pertinents pour votre question, sans reformulation par une IA :\n\n" +
@@ -177,6 +194,7 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
           mode,
           webSearch: web,
           attachment: sentAttachment,
+          ...(orchestrator ? { responseMode } : {}),
           messages: conv.messages
             .slice(0, -1)
             .filter((m) => m.content && !m.error)
@@ -241,13 +259,23 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
             Nouvelle conversation
           </button>
           {convs.length === 0 && <p className="text-sm text-ardoise/70">Aucune conversation enregistrée (stockées uniquement sur cet appareil).</p>}
+          {convs.length > 0 && <button type="button" className="mb-2 ml-2 text-xs text-red-800 underline" onClick={() => { if (confirm("Supprimer toutes les conversations de cet assistant ?")) { setConvs([]); localStorage.removeItem(STORE(meta.sectionId)); setCurrent(null); } }}>Tout supprimer</button>}
           <ul className="space-y-1">
             {convs.map((c) => (
               <li key={c.id} className="flex items-center gap-2">
-                <button type="button" className="flex-1 truncate rounded px-2 py-1 text-left text-sm hover:bg-vert-clair" onClick={() => { setCurrent(c); setShowHistory(false); }}>
-                  {c.title}
-                  <span className="ml-2 text-xs text-ardoise/60">{new Date(c.updatedAt).toLocaleDateString("fr-FR")}</span>
-                </button>
+                {renaming?.id === c.id ? (
+                  <form className="flex flex-1 gap-1" onSubmit={(e) => { e.preventDefault(); const t = renaming.title.trim().slice(0, 80) || c.title; const next = convs.map((x) => (x.id === c.id ? { ...x, title: t } : x)); setConvs(next); localStorage.setItem(STORE(meta.sectionId), JSON.stringify(next)); if (current?.id === c.id) setCurrent({ ...current, title: t }); setRenaming(null); }}>
+                    <input aria-label="Nouveau titre" autoFocus className="flex-1 rounded border border-beige px-2 py-1 text-sm" value={renaming.title} onChange={(e) => setRenaming({ id: c.id, title: e.target.value })} />
+                    <button className="rounded bg-agri px-2 text-xs text-white">OK</button>
+                  </form>
+                ) : (
+                  <button type="button" className="flex-1 truncate rounded px-2 py-1 text-left text-sm hover:bg-vert-clair" onClick={() => { setCurrent(c); setShowHistory(false); }}>
+                    {c.title}
+                    <span className="ml-2 text-xs text-ardoise/60">{new Date(c.updatedAt).toLocaleDateString("fr-FR")}</span>
+                  </button>
+                )}
+                <button type="button" aria-label={`Renommer la conversation ${c.title}`} className="rounded p-1 hover:bg-vert-clair" onClick={() => setRenaming({ id: c.id, title: c.title })}><Pencil className="h-4 w-4" /></button>
+                <button type="button" aria-label={`Exporter la conversation ${c.title}`} className="rounded p-1 hover:bg-vert-clair" onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conversationToMarkdown(c)], { type: "text/markdown;charset=utf-8" })); a.download = `agriterre-conversation-${c.id.slice(0, 8)}.md`; a.click(); URL.revokeObjectURL(a.href); }}><Download className="h-4 w-4" /></button>
                 <button
                   type="button"
                   aria-label={`Supprimer la conversation ${c.title}`}
@@ -336,6 +364,14 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
               <option key={m.id} value={m.id}>{m.label}</option>
             ))}
           </select>
+          {orchestrator && (
+            <>
+              <label className="sr-only" htmlFor={`rmode-${meta.sectionId}`}>Mode de réponse</label>
+              <select id={`rmode-${meta.sectionId}`} value={responseMode} onChange={(e) => setResponseMode(e.target.value as ResponseMode)} className="rounded border border-beige bg-white px-2 py-1">
+                {(Object.keys(RESPONSE_MODES) as ResponseMode[]).map((k) => <option key={k} value={k}>{RESPONSE_MODES[k].label}</option>)}
+              </select>
+            </>
+          )}
           <label className="flex items-center gap-1">
             <input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} /> Recherche web (sources autorisées)
           </label>

@@ -5,6 +5,7 @@ import { searchPassages } from "@/lib/search/corpus";
 import { getAssistantConfig } from "@/lib/ai/assistant-config";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { logAiExchange } from "@/lib/ai/logging";
+import { RESPONSE_MODES, type ResponseMode } from "@/lib/ai/orchestrator";
 
 export const maxDuration = 300;
 
@@ -14,6 +15,7 @@ const Body = z.object({
   sectionId: z.string().refine((id) => SECTIONS.some((s) => s.id === id), "Rubrique inconnue"),
   mode: z.enum(["officielles", "scientifiques", "elargie"]).default("scientifiques"),
   webSearch: z.boolean().default(true),
+  responseMode: z.enum(Object.keys(RESPONSE_MODES) as [ResponseMode, ...ResponseMode[]]).optional(),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(12000) }))
     .min(1)
