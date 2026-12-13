@@ -36,6 +36,17 @@
 - **Territoires** : la position d'une exploitation privée est arrondie à 0,01° sauf accord explicite (`positionExacte`).
 - **Calendrier** : export iCalendar généré localement ; aucune donnée envoyée.
 
+## Espace professionnel (AgriTerre Exploitation)
+
+- **Sans compte** : toutes les données restent sur l'appareil (localStorage, IndexedDB). Aucun envoi automatique ; la météo reçoit un point arrondi à ~1 km.
+- **Rôles** : 8 rôles, droits par catégorie (lire, écrire, exporter, gérer) définis une seule fois (`farm_role_permissions`, miroir de `src/lib/pro/permissions.ts`) et appliqués par RLS via `farm_can`. Un salarié ne lit pas l'économie, un comptable ne lit pas les parcelles, un accès expiré ne donne plus rien, l'export est limité aux catégories autorisées. Testé dans `supabase/tests/rls_test.sql`.
+- **Journaux** (`farm_change_log`, `farm_audit_logs`) : ajout seul, aucune modification ni suppression possible, lecture par les responsables.
+- **Assistants IA** : aucune catégorie de données partagée par défaut ; l'utilisateur voit le texte exact envoyé ; contexte limité à 80 000 caractères ; données encadrées comme données ; aucune action appliquée sans validation ; conversations privées à chaque utilisateur (RLS) ; rien n'est journalisé côté serveur ; 20 requêtes / 10 min. Les données ne servent pas à entraîner de modèle.
+- **Lecture de documents** : PDF ou image (≈10 Mo), 10 requêtes / 10 min, ni stockage ni journalisation ; aucune valeur enregistrée sans validation.
+- **Fichiers importés** (JSON, CSV, GeoJSON) : validés champ par champ ; un fichier invalide ne modifie rien ; GeoJSON hors WGS 84 refusé.
+- **Connecteurs** : aucun actif ; la table `external_integrations` ne contient aucun secret.
+- **Dictée vocale** : `Permissions-Policy: microphone=(self)` (site uniquement) ; certains navigateurs transmettent l'audio à leur service de reconnaissance, ce qui est signalé à l'écran.
+
 ## Navigateur
 
 - En-têtes : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (caméra et micro désactivés).

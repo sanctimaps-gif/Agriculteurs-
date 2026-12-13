@@ -14,6 +14,7 @@ Plateforme consacrée à l'agriculture française, européenne et mondiale : enc
 - **Dossiers sourcés** : France, Europe et PAC, monde, institutions, organisations, OGM/NGT, bio et conventionnel, sols, eau, environnement, sciences, alimentation, réglementation. Chaque partie est étiquetée fait, règle juridique, débat ou proposition.
 - **Outils** : 8 calculateurs, gestion d'exploitation locale (registre CSV), suivi de conversion bio, projet d'orientation.
 - **25 assistants IA**, avec recherche limitée aux sources autorisées et citations, et un orchestrateur (AgriTerre Assistant) qui mobilise les assistants spécialisés.
+- **AgriTerre Exploitation** (`/pro`) : espace professionnel de gestion d'exploitation — 6 profils, 19 modules (parcelles et carte, carnet, cultures, sols, élevage, matériel, stocks, récoltes, météo, eau, économie, documents, calendrier, indicateurs, simulateurs), 9 assistants IA à accès choisi, saisie terrain et hors connexion, journal avec annulation, formats ouverts (voir [docs/FARM_MANAGEMENT.md](docs/FARM_MANAGEMENT.md)).
 - **12 modules d'extension** : En direct, Lab, Simulateur, Vision, Observatoire, Vidéothèque, Débats, Calendrier, Territoires, Parcours, Comparateur universel, AgriTerre Assistant, reliés par des passerelles (voir [docs/MODULES.md](docs/MODULES.md)).
 - **Contenus fournis par les responsables** (`contenus/`) : vidéos, positions documentées dans les débats, échéances administratives, lieux. Fichiers JSON validés à la compilation, non modifiables depuis le site.
 - **Bases documentaires** : les responsables du site fournissent les documents de chaque assistant (`connaissances/`) ; l'assistant les consulte en priorité ou répond uniquement à partir d'eux, avec un mode hors ligne.
@@ -31,8 +32,8 @@ Sans aucune clé, l'application fonctionne en **mode local** : contenus, recherc
 
 | Pour activer | Il faut |
 |---|---|
-| Réponses des assistants IA, AgriVision | `ANTHROPIC_API_KEY` (déploiement serveur) |
-| Comptes, communauté, synchronisation | un projet Supabase et ses variables |
+| Réponses des assistants IA, AgriVision, assistants et lecture de documents de l'espace pro | `ANTHROPIC_API_KEY` (déploiement serveur) |
+| Comptes, communauté, synchronisation, rôles et invitations de l'espace pro | un projet Supabase et ses variables |
 | Actualités | `NEWS_FEEDS` |
 | Météo en usage commercial | `OPEN_METEO_API_KEY` |
 
@@ -51,6 +52,9 @@ npm run sources:check               # disponibilité des sources
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Organisation du code, flux de l'IA, modes de déploiement |
 | [docs/AI_ASSISTANTS.md](docs/AI_ASSISTANTS.md) | Les 25 assistants, orchestrateur, Vision, règles, configuration |
+| [docs/FARM_MANAGEMENT.md](docs/FARM_MANAGEMENT.md) | Espace professionnel AgriTerre Exploitation : modules, principes, tests |
+| [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | Formats d'échange, fusion entre appareils, connecteurs (aucun actif) |
+| [docs/LIMITES.md](docs/LIMITES.md) | Limites fonctionnelles et réglementaires de l'espace professionnel |
 | [docs/MODULES.md](docs/MODULES.md) | Les 12 modules d'extension : statut, tests, passerelles |
 | [docs/SERVICES_EXTERNES.md](docs/SERVICES_EXTERNES.md) | Services externes à configurer |
 | [docs/SOURCES.md](docs/SOURCES.md) | Registre des sources, vérification, licences |

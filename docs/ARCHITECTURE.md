@@ -35,8 +35,9 @@ src/
     supabase/          clients navigateur et serveur
     lab/ simulator/ alerts/ observatory/ videos/ debates/ calendar/ places/ learning/
                        logique des 12 modules d'extension (fonctions pures testées)
+    pro/               espace professionnel : modèle, journal, fusion, calculs, alertes, CSV/GeoJSON, droits, IA
 contenus/              contenus fournis par les responsables (JSON validés par zod à la compilation)
-supabase/migrations/   0001 à 0008 : schéma complet (environ 290 tables) avec RLS
+supabase/migrations/   0001 à 0009 : schéma complet (environ 340 tables) avec RLS
 tests/unit, tests/e2e  tests
 scripts/               vérification des sources
 ```
@@ -55,6 +56,10 @@ scripts/               vérification des sources
 
 - **Serveur** (Vercel ou Node) : toutes les fonctions, dont l'IA et les API.
 - **Démonstration statique** (GitHub Pages) : `NEXT_PUBLIC_STATIC_EXPORT=1`, pas de routes API ; la recherche s'exécute dans le navigateur, l'IA est remplacée par la recherche documentaire locale (signalé à l'écran). Voir `GUIDE_DEPLOIEMENT.md`.
+
+## Espace professionnel
+
+`/pro` (voir `FARM_MANAGEMENT.md`) : application locale d'abord. L'état complet est un objet `Workspace` (`src/lib/pro/store.ts`) modifié uniquement par des fonctions pures qui inscrivent chaque changement au journal ; `useWorkspace` le persiste dans `localStorage`. La fusion entre appareils passe par un fichier (`merge.ts`). Les routes `/api/pro/assistant` et `/api/pro/extraction` ne reçoivent que ce que l'utilisateur a autorisé.
 
 ## Données privées
 

@@ -38,6 +38,33 @@ Conventions : clés primaires `uuid` (ou `text` pour les identifiants lisibles c
 
 En direct (`market_price_sources`, `agricultural_events`, `agricultural_alerts`, `user_alert_preferences`, `indicator_updates`), Lab (`virtual_labs`, `lab_*`), Simulateur (`virtual_farms`, `virtual_farm_*`), Vision (`vision_categories`, `vision_model_versions`, `vision_retention_policies`, `vision_analyses`, `vision_images`, `vision_predictions`, `vision_prediction_sources`, `vision_feedback`), Observatoire (`datasets`, `dataset_versions`, `dataset_variables`, `geographic_entities`, `geographic_boundaries`, `statistical_comparisons`, `saved_dashboards`, `data_exports`), Vidéothèque (`video_*`, `videos`, `video_playlists`, `playlist_items`), Débats (`debate_*`), Calendrier (`calendar_regions`, `calendar_sources`, `agricultural_calendar_events`, `crop_calendar_events`, `livestock_calendar_events`, `administrative_deadlines`, `professional_events`, `user_calendar_entries`, `user_reminders`), Territoires (`agricultural_place_*`, `agricultural_places`, `place_*`), Parcours (`learning_*`, `user_learning_progress`, `user_saved_resources`, `user_learning_goals`, `user_certificates`), Comparateur (`comparison_*`), Orchestrateur (`ai_orchestration_rules`, `ai_orchestration_logs`, `ai_quotas`).
 
+### 0009_farm_pro.sql — Espace professionnel
+
+Rôles étendus (`farm_members.member_role` : proprietaire, associe, salarie, famille, stagiaire, conseiller, comptable, prestataire + rôles historiques ; `valid_until` pour un accès limité dans le temps), matrice `farm_role_permissions` (rôle × action lire/ecrire/exporter/gerer × catégorie) et fonction `farm_can(farm, action, catégorie)` utilisée par toutes les politiques. Les tables historiques (`plots`, `plot_*`, `farm_*`, `livestock_groups`) suivent désormais cette matrice.
+
+Colonnes communes des nouvelles tables : `created_by`, `updated_by`, `origin`, `rev`, `deleted_at` (corbeille), `created_at`, `updated_at`. Nature des valeurs : `value_nature` (mesure, declare, estime, prevision, simule) ou `amount_nature` (reel, estime, prevision, simulation).
+
+| Nom dans le cahier des charges | Table(s) | Collection locale (`src/lib/pro/model.ts`) |
+|---|---|---|
+| farms, farm_members, farm_sites, farm_settings, farm_preferences | `farms`, `farm_members`, `farm_sites`, `farm_settings`, `farm_preferences` | fiche, `members`, `sites`, réglages |
+| plots, plot_geometries, plot_history, plot_photos | `plots`, `plot_geometries`, `plot_history`, `plot_photos` | `plots` (champ `geometry`) |
+| crops, crop_campaigns, crop_planning, crop_rotations | `crop_campaigns`, `crop_planning`, `plot_crops` | `campaigns`, `crops`, `rotations` |
+| activities, activity_types/templates/inputs/operators/documents | `farm_activities`, `activity_*` | `activities`, `templates` |
+| soil_analyses | `plot_soil_data` | `soilAnalyses` |
+| livestock_groups, animals, livestock_movements/events/health/feed/production | `livestock_groups`, `livestock_animals`, `livestock_*` | `groups`, `animals`, `livestockEvents` |
+| equipment, equipment_maintenance/repairs/documents | `farm_equipment`, `equipment_*` | `equipment`, `maintenance` |
+| inventory_items/movements/locations/lots, suppliers | `inventory_*`, `suppliers` | `inventory`, `movements` |
+| harvests | `plot_harvests` | `harvests` |
+| farm_expenses, farm_revenues, farm_invoices, financial_scenarios | mêmes noms | `expenses`, `revenues` |
+| farm_documents, document_links, document_extractions | mêmes noms | `documents` |
+| farm_tasks, task_assignments, farm_events, farm_deadlines | mêmes noms | `tasks` |
+| irrigation_installations, irrigation_records | mêmes noms | `installations`, `irrigation` |
+| farm_indicators, farm_reports, farm_scenarios, farm_simulations | mêmes noms | `simulations` (indicateurs calculés à l'affichage) |
+| farm_ai_conversations/messages/permissions/actions | mêmes noms (privés à chaque utilisateur) | `settings.aiPermissions` |
+| sync_jobs, sync_conflicts, export_jobs, external_integrations | mêmes noms | `sync` |
+| farm_change_log, farm_audit_logs | mêmes noms (ajout seul) | `journal` |
+| observations | `plot_observations` | `observations` |
+
 ## 2. Stockage local sur l'appareil (localStorage)
 
 Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
@@ -63,6 +90,8 @@ Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
 | `agriterre:calendrier-cultures`, `-evenements` | cultures suivies et événements personnels |
 | `agriterre:parcours-profil`, `-etapes`, `-visites` | profil d'apprentissage, étapes cochées, pages vues |
 | `agriterre:carnet` | carnet de notes des parcours |
+| `agriterre:pro` | espace professionnel complet (format « agriterre-exploitation » v1 : fiche, réglages, 25 collections, journal) |
+| IndexedDB `agriterre-pro-fichiers` | photos et fichiers joints de l'espace professionnel (20 Mo max par fichier, images réduites sans EXIF) |
 | `agriterre:ai:<rubrique>` | conversations avec l'assistant de la rubrique |
 
 Chaque outil propose l'export (JSON ou CSV) et l'effacement complet de ses données.

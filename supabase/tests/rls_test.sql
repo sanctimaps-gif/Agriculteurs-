@@ -216,6 +216,97 @@ do $$ begin
 end $$;
 reset role;
 
+
+-- =====================================================================
+-- Espace professionnel (0009) : droits par rôle et par catégorie
+-- =====================================================================
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.farm_members (farm_id, user_id, member_role) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'salarie');
+insert into public.crop_campaigns (id, farm_id, name) values ('40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Campagne 2026');
+insert into public.farm_expenses (farm_id, spent_on, category, amount_eur, campaign_id) values ('10000000-0000-0000-0000-000000000001', '2026-03-01', 'semences', 1200, '40000000-0000-0000-0000-000000000001');
+insert into public.farm_change_log (farm_id, target_table, action, after) values ('10000000-0000-0000-0000-000000000001', 'farm_expenses', 'create', '{"amount": 1200}');
+insert into public.farm_ai_conversations (farm_id, assistant_id, title) values ('10000000-0000-0000-0000-000000000001', 'agrigestion', 'Conversation privée d''Alice');
+do $$ begin
+  if (select count(*) from public.farm_expenses) <> 1 then raise exception 'Alice ne voit pas ses dépenses'; end if;
+  if (select origin from public.farm_expenses) <> 'saisie' or (select amount_nature from public.farm_expenses) <> 'reel' then raise exception 'provenance ou nature par défaut incorrecte'; end if;
+end $$;
+reset role;
+
+-- Bob, salarié : lit les parcelles et le calendrier, écrit des tâches, ne voit pas l'économie
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.plots) <> 1 then raise exception 'le salarié ne voit pas les parcelles'; end if;
+  if (select count(*) from public.farm_expenses) <> 0 then raise exception 'le salarié voit les dépenses'; end if;
+  if (select count(*) from public.farm_change_log) <> 0 then raise exception 'le salarié lit le journal du responsable'; end if;
+  if (select count(*) from public.farm_ai_conversations) <> 0 then raise exception 'conversation IA d''Alice visible par Bob'; end if;
+end $$;
+insert into public.farm_tasks (farm_id, title, planned_on) values ('10000000-0000-0000-0000-000000000001', 'Vidange tracteur', '2026-04-01');
+do $$ begin
+  begin
+    insert into public.farm_expenses (farm_id, spent_on, category, amount_eur) values ('10000000-0000-0000-0000-000000000001', '2026-03-02', 'carburant', 90);
+    raise exception 'le salarié a pu saisir une dépense';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.export_jobs (farm_id, format, scope) values ('10000000-0000-0000-0000-000000000001', 'csv', '{parcelles}');
+    raise exception 'le salarié a pu lancer un export';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.farm_members set member_role = 'proprietaire' where user_id = auth.uid();
+    if (select member_role from public.farm_members where user_id = auth.uid()) = 'proprietaire' then raise exception 'le salarié s''est promu responsable'; end if;
+  end;
+  delete from public.farm_tasks;
+  if (select count(*) from public.farm_tasks) <> 1 then raise exception 'le salarié a supprimé définitivement une tâche'; end if;
+end $$;
+reset role;
+
+-- Bob devient comptable : il voit l'économie mais plus les parcelles ; il peut exporter l'économie seulement
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+update public.farm_members set member_role = 'comptable' where user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.farm_expenses) <> 1 then raise exception 'le comptable ne voit pas les dépenses'; end if;
+  if (select count(*) from public.plots) <> 0 then raise exception 'le comptable voit les parcelles'; end if;
+  if (select count(*) from public.farm_tasks) <> 0 then raise exception 'le comptable voit le calendrier'; end if;
+end $$;
+insert into public.export_jobs (farm_id, format, scope) values ('10000000-0000-0000-0000-000000000001', 'csv', '{economie}');
+do $$ begin
+  begin
+    insert into public.export_jobs (farm_id, format, scope) values ('10000000-0000-0000-0000-000000000001', 'csv', '{economie,parcelles}');
+    raise exception 'le comptable a pu exporter les parcelles';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- Accès limité dans le temps : un membre expiré ne voit plus rien
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+update public.farm_members set valid_until = current_date - 1 where user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if (select count(*) from public.farm_expenses) <> 0 then raise exception 'un accès expiré donne encore accès'; end if;
+end $$;
+reset role;
+
+-- Isolation : un utilisateur sans lien ne voit aucune donnée professionnelle
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+  if (select count(*) from public.farm_expenses) + (select count(*) from public.farm_tasks) + (select count(*) from public.crop_campaigns)
+     + (select count(*) from public.export_jobs) + (select count(*) from public.farm_change_log) <> 0 then
+    raise exception 'données professionnelles visibles hors exploitation';
+  end if;
+end $$;
+reset role;
+
+-- Journal en ajout seul : même le responsable ne peut pas le modifier
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  update public.farm_change_log set after = '{"amount": 1}';
+  delete from public.farm_change_log;
+  if (select after->>'amount' from public.farm_change_log limit 1) <> '1200' then raise exception 'journal modifiable'; end if;
+end $$;
+reset role;
+
 \echo 'Tous les tests RLS sont passés.'
 
 -- Toutes les tables du schéma public (hors extensions) doivent avoir la RLS activée.

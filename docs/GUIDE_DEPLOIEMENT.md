@@ -42,7 +42,7 @@ Tout hébergeur Node.js convient aussi : `npm ci && npm run build && npm start` 
 ## 3. Supabase (comptes, communauté, données synchronisées)
 
 1. Créer un projet sur supabase.com.
-2. Appliquer les migrations dans l'ordre (`supabase/migrations/0001` à `0008`), par l'éditeur SQL ou la CLI : `supabase db push`.
+2. Appliquer les migrations dans l'ordre (`supabase/migrations/0001` à `0009`), par l'éditeur SQL ou la CLI : `supabase db push`.
 3. Vérifier les extensions `postgis` et `vector` (activées par les migrations).
 4. Copier l'URL du projet et la clé `anon` dans les variables `NEXT_PUBLIC_SUPABASE_*`, la clé `service_role` dans `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement).
 5. Dans **Authentication → URL configuration**, ajouter l'URL du site.

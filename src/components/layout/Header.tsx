@@ -66,6 +66,14 @@ export function Header() {
                           </Link>
                         </li>
                       ))}
+                      {g.id === "outils" && (
+                        <li>
+                          <Link href="/pro" className="block rounded-lg px-3 py-2 hover:bg-vert-clair">
+                            <span className="block text-sm font-semibold text-foret">AgriTerre Exploitation (espace pro)</span>
+                            <span className="block text-xs text-ardoise/80">Gérer mon exploitation : parcelles, carnet, élevage, stocks, économie, tâches.</span>
+                          </Link>
+                        </li>
+                      )}
                     </ul>
                   </div>
                 )}
@@ -101,6 +109,7 @@ export function Header() {
                     </Link>
                   </li>
                 ))}
+                {g.id === "outils" && <li><Link href="/pro" className="block rounded-md px-2 py-2 text-sm font-semibold hover:bg-vert-clair">AgriTerre Exploitation (espace pro)</Link></li>}
               </ul>
             </div>
           ))}
