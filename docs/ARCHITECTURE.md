@@ -7,7 +7,7 @@
 | Interface | Next.js 16 (App Router), React 19, Tailwind CSS 4 | Pages, composants, PWA installable |
 | Contenus | Modules TypeScript versionnés (`src/content/`) | Fiches, dossiers, registre des sources, métiers, régions |
 | Recherche | Moteur BM25 français en mémoire (`src/lib/search/`) | Recherche globale et outil documentaire des assistants |
-| IA | SDK Anthropic, côté serveur uniquement (`src/lib/ai/`) | 14 personas, un assistant contextuel par rubrique |
+| IA | SDK Anthropic, côté serveur uniquement (`src/lib/ai/`) | 25 personas, un assistant contextuel par rubrique, orchestrateur, AgriVision |
 | Données ouvertes | API Banque mondiale v2, Open-Meteo | Chiffres et météo en direct, datés |
 | Base de données | Supabase (PostgreSQL 16, PostGIS, pgvector, RLS) | Comptes, communauté, données synchronisées (à configurer) |
 | Cartographie | Leaflet + OpenStreetMap, GeoJSON IGN Admin Express | Carte des régions et institutions |
@@ -20,7 +20,7 @@ src/
   app/                 pages (une route par rubrique) + API (/api/assistant, /api/search)
   components/          layout, ui, article, encyclopedie, data, tools, map, community, library, ai
   content/
-    sections.ts        29 rubriques, persona, focus IA, catégories de sources, suggestions
+    sections.ts        42 rubriques, persona, focus IA, catégories de sources, suggestions
     sources.ts         registre central des sources (statut, niveau, licence, API)
     encyclopedie/      cultures, élevage, matériel (schéma Fiche, 4 niveaux de lecture)
     articles/          dossiers thématiques (blocs typés : fait, juridique, débat, proposition)
@@ -33,7 +33,10 @@ src/
     calc.ts            formules des calculateurs (testées)
     local-store.ts     stockage local sur l'appareil (favoris, projet d'orientation, exploitation)
     supabase/          clients navigateur et serveur
-supabase/migrations/   0001 à 0007 : schéma complet (environ 165 tables) avec RLS
+    lab/ simulator/ alerts/ observatory/ videos/ debates/ calendar/ places/ learning/
+                       logique des 12 modules d'extension (fonctions pures testées)
+contenus/              contenus fournis par les responsables (JSON validés par zod à la compilation)
+supabase/migrations/   0001 à 0008 : schéma complet (environ 290 tables) avec RLS
 tests/unit, tests/e2e  tests
 scripts/               vérification des sources
 ```

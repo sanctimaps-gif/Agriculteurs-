@@ -318,7 +318,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "assistants", title: "Assistants IA", shortTitle: "Assistants IA", path: "/assistants", group: "outils",
-    description: "Les 14 assistants spécialisés d'AgriTerre.",
+    description: "Les 25 assistants spécialisés d'AgriTerre et AgriTerre Assistant.",
     persona: "agriexpert",
     aiFocus: "Présenter les assistants AgriTerre et orienter vers le plus adapté.",
     sourceCategories: ["institution_fr", "recherche"],

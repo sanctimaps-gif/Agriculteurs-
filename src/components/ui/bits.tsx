@@ -21,6 +21,7 @@ export function Badge({ children, tone = "vert" }: { children: ReactNode; tone?:
 
 export const FEATURE_STATUS: Record<FeatureStatus, { label: string; tone: "vert" | "terre" | "gris" | "rouge" | "beige" }> = {
   operationnel: { label: "Opérationnel", tone: "vert" },
+  partiel: { label: "Partiellement opérationnel", tone: "beige" },
   en_cours: { label: "En cours", tone: "beige" },
   a_configurer: { label: "À configurer", tone: "terre" },
   demonstration: { label: "En démonstration", tone: "gris" },

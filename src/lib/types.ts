@@ -78,4 +78,4 @@ export interface ArticleSection {
   body: string; // texte (paragraphes séparés par \n\n, listes avec "- ")
 }
 
-export type FeatureStatus = "operationnel" | "en_cours" | "a_configurer" | "demonstration" | "indisponible";
+export type FeatureStatus = "operationnel" | "partiel" | "en_cours" | "a_configurer" | "demonstration" | "indisponible";

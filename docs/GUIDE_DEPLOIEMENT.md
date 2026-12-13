@@ -42,7 +42,7 @@ Tout hébergeur Node.js convient aussi : `npm ci && npm run build && npm start` 
 ## 3. Supabase (comptes, communauté, données synchronisées)
 
 1. Créer un projet sur supabase.com.
-2. Appliquer les migrations dans l'ordre (`supabase/migrations/0001` à `0007`), par l'éditeur SQL ou la CLI : `supabase db push`.
+2. Appliquer les migrations dans l'ordre (`supabase/migrations/0001` à `0008`), par l'éditeur SQL ou la CLI : `supabase db push`.
 3. Vérifier les extensions `postgis` et `vector` (activées par les migrations).
 4. Copier l'URL du projet et la clé `anon` dans les variables `NEXT_PUBLIC_SUPABASE_*`, la clé `service_role` dans `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement).
 5. Dans **Authentication → URL configuration**, ajouter l'URL du site.
@@ -60,7 +60,13 @@ id|Nom affiché|https://exemple.org/flux.xml|categorie|territoire
 
 Ne déclarer que des flux publics dont les conditions d'utilisation autorisent la reprise des titres. Seuls le titre, la date, un extrait court et le lien sont affichés.
 
-## 5. Après chaque déploiement
+## 5. Contenus fournis par les responsables
+
+Ajouter vidéos, positions documentées, échéances et lieux dans les fichiers de `contenus/` (format dans `contenus/README.md`), documents des assistants dans `connaissances/`, puis `npm test` et `npm run build`. Un fichier invalide bloque la compilation : rien d'erroné n'est publié.
+
+La liste complète des services externes est dans [SERVICES_EXTERNES.md](SERVICES_EXTERNES.md).
+
+## 6. Après chaque déploiement
 
 - Ouvrir `/statut` : chaque fonctionnalité indique si elle est opérationnelle ou à configurer.
 - Lancer `npm run sources:check` depuis un poste connecté et relire le rapport avant de mettre à jour les statuts du registre.

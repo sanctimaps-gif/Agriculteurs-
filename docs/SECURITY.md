@@ -28,6 +28,14 @@
 - Le contenu des documents est encadré comme donnée (protection contre l'injection d'instructions).
 - Route `/api/documents` : validation des entrées, limite de débit (30 requêtes / 10 min), aucune journalisation des échanges.
 
+## Modules d'extension
+
+- **AgriVision** : image redimensionnée dans le navigateur (EXIF supprimé), consentement explicite, 5 Mo maximum, 10 analyses / 10 min, ni stockage ni journalisation ; aucune dose ni produit phytosanitaire dans les réponses ; un diagnostic certain n'est jamais affiché.
+- **Vidéothèque** : lecteurs chargés seulement au clic (aucun traceur avant), domaines sans cookies (youtube-nocookie, Vimeo `dnt=1`).
+- **Contenus fournis** (`contenus/`) : validation stricte, URL https obligatoires, positions de débat liées à un document vérifiable.
+- **Territoires** : la position d'une exploitation privée est arrondie à 0,01° sauf accord explicite (`positionExacte`).
+- **Calendrier** : export iCalendar généré localement ; aucune donnée envoyée.
+
 ## Navigateur
 
 - En-têtes : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (caméra et micro désactivés).

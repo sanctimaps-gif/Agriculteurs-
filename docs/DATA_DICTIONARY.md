@@ -34,6 +34,10 @@ Conventions : clés primaires `uuid` (ou `text` pour les identifiants lisibles c
 
 `continents`, `countries`, `agricultural_regions`, `country_agricultural_profiles`, `international_agricultural_organizations`, `international_trade_data`, `country_production_data`, `indicator_definitions`, `indicator_methodologies`, `indicator_sources`, `indicator_values`, `historical_series`, `statistical_datasets`, `comparison_presets`, `comparison_results`, `production_systems`, `agronomic_comparison_studies`, `production_system_comparisons`, `organic_topics`, `organic_regulations`, `organic_certifications`, `organic_certification_bodies`, `organic_production_guides`, `organic_farms_data`, `organic_market_data`, `organic_aids`, `organic_sources`, `organic_ai_knowledge`, `career_categories`, `careers`, `career_skills`, `career_tasks`, `career_outlooks`, `career_sources`, `qualifications`, `diplomas`, `educational_institutions`, `institution_locations`, `educational_programs`, `program_admissions`, `program_outcomes`, `program_careers`, `parcoursup_programs`, `parcoursup_links`, `orientation_questions`, `orientation_answers`, `orientation_profiles`, `user_saved_careers`, `user_saved_programs`, `user_orientation_projects`, `orientation_deadlines`, `audit_logs`, `system_settings`, `import_jobs`, `data_quality_checks`, `api_usage`, `error_logs`
 
+### 0008_modules.sql — Modules d'extension
+
+En direct (`market_price_sources`, `agricultural_events`, `agricultural_alerts`, `user_alert_preferences`, `indicator_updates`), Lab (`virtual_labs`, `lab_*`), Simulateur (`virtual_farms`, `virtual_farm_*`), Vision (`vision_categories`, `vision_model_versions`, `vision_retention_policies`, `vision_analyses`, `vision_images`, `vision_predictions`, `vision_prediction_sources`, `vision_feedback`), Observatoire (`datasets`, `dataset_versions`, `dataset_variables`, `geographic_entities`, `geographic_boundaries`, `statistical_comparisons`, `saved_dashboards`, `data_exports`), Vidéothèque (`video_*`, `videos`, `video_playlists`, `playlist_items`), Débats (`debate_*`), Calendrier (`calendar_regions`, `calendar_sources`, `agricultural_calendar_events`, `crop_calendar_events`, `livestock_calendar_events`, `administrative_deadlines`, `professional_events`, `user_calendar_entries`, `user_reminders`), Territoires (`agricultural_place_*`, `agricultural_places`, `place_*`), Parcours (`learning_*`, `user_learning_progress`, `user_saved_resources`, `user_learning_goals`, `user_certificates`), Comparateur (`comparison_*`), Orchestrateur (`ai_orchestration_rules`, `ai_orchestration_logs`, `ai_quotas`).
+
 ## 2. Stockage local sur l'appareil (localStorage)
 
 Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
@@ -48,6 +52,18 @@ Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
 | `agriterre:farm` | exploitation : parcelles (nom, surface, culture, commune) et interventions |
 | `agriterre:bio-conversion` | étapes cochées du suivi de conversion bio |
 | `agriterre:meteo-lieu` | dernier lieu météo (nom, coordonnées arrondies à 0,01°) |
+| `agriterre:lab-progres` | expériences du Lab terminées et score des quiz (fraction 0-1) |
+| `agriterre:lab-ru` | réserve utile calculée dans le laboratoire des sols, reprise par le bilan hydrique |
+| `agriterre:simulateur` | exploitation virtuelle (cultures, troupeaux, matériel, charges, scénarios) |
+| `agriterre:vision-historique` | résultats d'analyse AgriVision (sans l'image) |
+| `agriterre:alertes-seuils` | seuils personnels des alertes météo |
+| `agriterre:actus-favoris` | actualités mises de côté |
+| `agriterre:videos-favoris`, `-historique`, `-playlists` | vidéothèque |
+| `agriterre:debats-carnet` | notes personnelles sur les débats |
+| `agriterre:calendrier-cultures`, `-evenements` | cultures suivies et événements personnels |
+| `agriterre:parcours-profil`, `-etapes`, `-visites` | profil d'apprentissage, étapes cochées, pages vues |
+| `agriterre:carnet` | carnet de notes des parcours |
+| `agriterre:ai:<rubrique>` | conversations avec l'assistant de la rubrique |
 
 Chaque outil propose l'export (JSON ou CSV) et l'effacement complet de ses données.
 
@@ -69,6 +85,17 @@ Bases documentaires des assistants (`src/generated/connaissances/`, générées 
 | `index.json` | par collection : id, nom, description, consignes, mode, documents (id = empreinte SHA-256 tronquée, fichier, titre, éditeur, date, URL, pages, taille), nombre de passages |
 | `<id>.json` | passages : id, docId, titre, page, texte |
 | `loaders.ts` | chargement à la demande côté serveur |
+
+## 3 bis. Contenus fournis par les responsables (`contenus/`)
+
+Fichiers JSON validés par zod au chargement : un fichier invalide fait échouer les tests et la compilation. Format détaillé dans `contenus/README.md`.
+
+| Fichier | Type | Champs principaux |
+|---|---|---|
+| `videotheque.json` | `Video` | id, titre, plateforme (youtube / vimeo / dailymotion), identifiant, auteur, date, durée, catégories, niveau, parcours, licence, source |
+| `debats-positions.json` | `Position` | dossier, acteur, type d'acteur, résumé, date, `documentUrl` https obligatoire, sections concernées |
+| `calendrier-echeances.json` | `Deadline` | titre, date, territoire, nature (annonce / texte adopté…), source https |
+| `territoires-lieux.json` | `PlaceInput` | nom, type, région (doit exister), coordonnées, `positionExacte`, source https |
 
 ## 4. Données externes
 

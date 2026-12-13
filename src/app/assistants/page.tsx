@@ -16,7 +16,7 @@ const TOOL_LABELS: Record<string, string> = {
 
 export default function Page() {
   return (
-    <PageShell sectionId="assistants" intro="Quatorze assistants spécialisés, chacun avec son périmètre, ses sources prioritaires et ses limites. Chaque rubrique d'AgriTerre dispose de son assistant contextuel (bouton « Poser une question à l'IA de cette rubrique »).">
+    <PageShell sectionId="assistants" intro="Vingt-cinq assistants spécialisés, chacun avec son périmètre, ses sources prioritaires et ses limites. Chaque rubrique d'AgriTerre dispose de son assistant contextuel (bouton « Poser une question à l'IA de cette rubrique »).">
       <Callout title="Comment fonctionnent les assistants">
         Ils cherchent d&apos;abord dans la bibliothèque AgriTerre, puis, si nécessaire, sur le web <strong>uniquement</strong> parmi les domaines des sources autorisées pour la rubrique.
         Chaque réponse cite ses sources. Un assistant sans document pertinent le dit au lieu d&apos;inventer. Les documents consultés sont traités comme des données, jamais comme des instructions.

@@ -1,6 +1,6 @@
 # Assistants IA
 
-AgriTerre comporte **14 assistants spécialisés** (`src/lib/ai/personas.ts`) et **un assistant contextuel dans chaque rubrique** (persona + focus défini dans `src/content/sections.ts`). L'annuaire public est la page `/assistants`.
+AgriTerre comporte **25 assistants spécialisés** (`src/lib/ai/personas.ts`) et **un assistant contextuel dans chaque rubrique** (persona + focus défini dans `src/content/sections.ts`). L'annuaire public est la page `/assistants`.
 
 ## Principes
 
@@ -32,6 +32,25 @@ AgriTerre comporte **14 assistants spécialisés** (`src/lib/ai/personas.ts`) et
 | **AgriMonde** — Agriculture internationale | Agricultures des pays et continents, organisations internationales, commerce mondial, sécurité alimentaire. |
 | **AgriInstitutions** — Institutions, syndicats, ONG, politiques | Institutions publiques, syndicats agricoles, organisations professionnelles, ONG, positions et revendications, politiques agricoles. |
 | **AgriData** — Statistiques et comparaisons | Indicateurs, séries historiques, comparaisons entre pays et systèmes, méthodologie statistique. |
+| **AgriDirect** — Observatoire et actualité | Module En direct : données datées, actualités issues des flux déclarés, alertes météo indicatives. |
+| **AgriLab** — Laboratoire virtuel | Explique les modèles du Lab (hypothèses, équations, limites) ; une simulation n'est pas une mesure. |
+| **AgriSimulateur** — Simulation d'exploitation | Explique les calculs du simulateur ; ne promet aucune rentabilité. |
+| **AgriVision** — Reconnaissance par l'image | Hypothèses prudentes (probable / hypothèse / indéterminable), jamais de diagnostic certain ni de produit phytosanitaire. |
+| **AgriVidéo** — Vidéothèque | Aide à trouver les vidéos du catalogue fourni ; n'invente aucune vidéo. |
+| **AgriDébat** — Grands débats | Présente les positions documentées avec leur source ; n'attribue aucune position sans preuve. |
+| **AgriCalendrier** — Calendrier agricole | Périodes indicatives des fiches, échéances datées et sourcées uniquement. |
+| **AgriTerritoires** — Lieux agricoles | Lieux sourcés ; localisation des exploitations privées arrondie. |
+| **AgriParcours** — Apprendre et progresser | Parcours, quiz, carnet ; ne délivre aucun diplôme. |
+| **AgriComparateur** — Comparer sans tromper | Mêmes définitions, mêmes années, mêmes unités ; signale les séries non comparables. |
+| **AgriTerre Assistant** — Orchestrateur | Identifie les domaines d'une question et mobilise les assistants spécialisés. |
+
+## Orchestrateur (AgriTerre Assistant)
+
+Page `/assistant`. `src/lib/ai/orchestrator.ts` classe les rubriques par BM25 sur leur description (seuil relatif 0,35, au plus 4 domaines, une persona par domaine). Le moteur annonce « Domaines mobilisés : … », étend la recherche documentaire aux rubriques retenues et ajoute un bloc de consignes d'orchestration. Sept **modes de réponse** (`src/lib/ai/response-modes.ts`) : synthèse, explication pédagogique, analyse détaillée, comparaison, fiche pratique, questions de révision, sources seulement. Sans clé (démonstration), les domaines identifiés et les passages documentaires sont affichés. Historique local : renommage, export Markdown, suppression.
+
+## AgriVision
+
+Page `/vision`, route `POST /api/vision`. L'image est redimensionnée dans le navigateur (1 568 px, JPEG, métadonnées EXIF supprimées), envoyée uniquement après consentement, analysée avec une sortie structurée (schéma JSON) et **jamais stockée ni journalisée**. Résultat : catégorie, au plus 4 hypothèses avec statut, éléments observés, limites, questions à se poser, fiches AgriTerre liées. Le filtrage supprime toute mention de dose. Indisponible sans clé ou en démonstration statique (affiché).
 
 ## Bases documentaires fournies par les responsables
 

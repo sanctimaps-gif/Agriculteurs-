@@ -8,12 +8,14 @@ Plateforme consacrée à l'agriculture française, européenne et mondiale : enc
 
 ## Ce que contient la plateforme
 
-- **29 rubriques** en 8 groupes (Découvrir, Territoires, Acteurs, Données, Savoirs, Avenir, Outils, Communauté).
+- **42 rubriques** en 8 groupes (Découvrir, Territoires, Acteurs, Données, Savoirs, Avenir, Outils, Communauté).
 - **Encyclopédie** : 28 cultures, 9 espèces d'élevage, 14 matériels, en 4 niveaux de lecture.
 - **Données en direct** : Banque mondiale (chiffres, 22 profils pays, comparateur jusqu'à 8 pays avec export CSV) et Open-Meteo (prévisions 7 jours, alertes indicatives). L'année ou l'heure de chaque valeur est affichée.
 - **Dossiers sourcés** : France, Europe et PAC, monde, institutions, organisations, OGM/NGT, bio et conventionnel, sols, eau, environnement, sciences, alimentation, réglementation. Chaque partie est étiquetée fait, règle juridique, débat ou proposition.
 - **Outils** : 8 calculateurs, gestion d'exploitation locale (registre CSV), suivi de conversion bio, projet d'orientation.
-- **14 assistants IA**, avec recherche limitée aux sources autorisées et citations.
+- **25 assistants IA**, avec recherche limitée aux sources autorisées et citations, et un orchestrateur (AgriTerre Assistant) qui mobilise les assistants spécialisés.
+- **12 modules d'extension** : En direct, Lab, Simulateur, Vision, Observatoire, Vidéothèque, Débats, Calendrier, Territoires, Parcours, Comparateur universel, AgriTerre Assistant, reliés par des passerelles (voir [docs/MODULES.md](docs/MODULES.md)).
+- **Contenus fournis par les responsables** (`contenus/`) : vidéos, positions documentées dans les débats, échéances administratives, lieux. Fichiers JSON validés à la compilation, non modifiables depuis le site.
 - **Bases documentaires** : les responsables du site fournissent les documents de chaque assistant (`connaissances/`) ; l'assistant les consulte en priorité ou répond uniquement à partir d'eux, avec un mode hors ligne.
 - **Registre de 121 sources** avec statut de vérification honnête.
 
@@ -29,7 +31,7 @@ Sans aucune clé, l'application fonctionne en **mode local** : contenus, recherc
 
 | Pour activer | Il faut |
 |---|---|
-| Réponses des assistants IA | `ANTHROPIC_API_KEY` (déploiement serveur) |
+| Réponses des assistants IA, AgriVision | `ANTHROPIC_API_KEY` (déploiement serveur) |
 | Comptes, communauté, synchronisation | un projet Supabase et ses variables |
 | Actualités | `NEWS_FEEDS` |
 | Météo en usage commercial | `OPEN_METEO_API_KEY` |
@@ -48,7 +50,9 @@ npm run sources:check               # disponibilité des sources
 | Document | Contenu |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Organisation du code, flux de l'IA, modes de déploiement |
-| [docs/AI_ASSISTANTS.md](docs/AI_ASSISTANTS.md) | Les 14 assistants, règles, configuration |
+| [docs/AI_ASSISTANTS.md](docs/AI_ASSISTANTS.md) | Les 25 assistants, orchestrateur, Vision, règles, configuration |
+| [docs/MODULES.md](docs/MODULES.md) | Les 12 modules d'extension : statut, tests, passerelles |
+| [docs/SERVICES_EXTERNES.md](docs/SERVICES_EXTERNES.md) | Services externes à configurer |
 | [docs/SOURCES.md](docs/SOURCES.md) | Registre des sources, vérification, licences |
 | [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) | Tables, stockage local, types de contenus |
 | [docs/SECURITY.md](docs/SECURITY.md) | Secrets, RLS, injection, données personnelles |
