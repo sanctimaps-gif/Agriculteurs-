@@ -10,13 +10,14 @@ export interface AssistantMeta {
   sectionId: string;
   sectionTitle: string;
   personaName: string;
+  personaId: string;
   personaTagline: string;
   suggestions: string[];
   limits: string;
 }
 
 interface Citation {
-  kind: "web" | "agriterre" | "donnees";
+  kind: "web" | "agriterre" | "donnees" | "document";
   title: string;
   url: string;
   publisher?: string;
@@ -131,7 +132,23 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
       try {
         const [{ searchPassages }, { getAssistantConfig }] = await Promise.all([import("@/lib/search/corpus"), import("@/lib/ai/assistant-config")]);
         const passages = searchPassages(q, { sections: getAssistantConfig(meta.sectionId).searchSections, limit: 5 });
+        // Documents fournis à l'assistant par les responsables d'AgriTerre (recherche dans le navigateur).
+        let docPart = "";
+        const docCitations: Citation[] = [];
+        const { getCollection } = await import("@/lib/knowledge");
+        const col = getCollection(meta.personaId);
+        if (col && col.passages > 0) {
+          const [{ loadPassagesClient }, { buildIndex, retrieve, extractiveAnswer, passageLabel }] = await Promise.all([import("@/lib/knowledge/client"), import("@/lib/knowledge/retrieve")]);
+          const hits = retrieve(buildIndex(await loadPassagesClient(col.id)), q, 8);
+          docPart = extractiveAnswer(q, hits) + "\n\n";
+          hits.slice(0, 5).forEach((h) => docCitations.push({ kind: "document", title: passageLabel(h.passage), url: withBase(`/assistants/documents#${col.id}`) }));
+          if (col.mode === "documents_uniquement") {
+            update((m) => ({ ...m, content: "**Version de démonstration statique : réponse composée d'extraits des documents de l'assistant.**\n\n" + docPart, citations: docCitations, status: undefined }));
+            return;
+          }
+        }
         const text =
+          docPart +
           "**Version de démonstration statique : l'IA n'est pas disponible ici** (aucun serveur). " +
           "Voici les passages de la bibliothèque AgriTerre les plus pertinents pour votre question, sans reformulation par une IA :\n\n" +
           (passages.length
@@ -140,7 +157,7 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
         update((m) => ({
           ...m,
           content: text,
-          citations: passages.map((p) => ({ kind: "agriterre" as const, title: p.title, url: withBase(p.url), publisher: "AgriTerre" })),
+          citations: [...docCitations, ...passages.map((p) => ({ kind: "agriterre" as const, title: p.title, url: withBase(p.url), publisher: "AgriTerre" }))],
           status: undefined,
         }));
       } finally {
@@ -286,8 +303,8 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
                       <ul className="mt-1 space-y-1">
                         {m.citations.map((c, j) => (
                           <li key={j} className="text-xs">
-                            <span className="mr-1 rounded bg-vert-clair px-1 text-[10px] uppercase text-foret">{c.kind === "web" ? "web" : c.kind === "donnees" ? "données" : "AgriTerre"}</span>
-                            <a href={c.url} target={c.url.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="text-agri underline">
+                            <span className="mr-1 rounded bg-vert-clair px-1 text-[10px] uppercase text-foret">{c.kind === "web" ? "web" : c.kind === "donnees" ? "données" : c.kind === "document" ? "document" : "AgriTerre"}</span>
+                            <a href={c.url.startsWith("/") && !c.url.startsWith(withBase("/")) ? withBase(c.url) : c.url} target={c.url.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="text-agri underline">
                               {c.title}
                             </a>
                             {c.date && <span className="text-ardoise/60"> · {c.date}</span>}

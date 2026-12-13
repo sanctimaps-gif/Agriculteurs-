@@ -22,9 +22,9 @@ export default function Page() {
         Chaque réponse cite ses sources. Un assistant sans document pertinent le dit au lieu d&apos;inventer. Les documents consultés sont traités comme des données, jamais comme des instructions.
         Ils ne remplacent pas un conseiller agricole, un vétérinaire, un juriste ou un conseiller d&apos;orientation.
       </Callout>
-      <Link href="/assistants/mes-assistants" className="mt-6 block rounded-2xl border-2 border-agri bg-vert-clair p-5 hover:bg-beige">
-        <p className="text-xl font-semibold text-foret">Mes assistants : une IA sur vos propres documents →</p>
-        <p className="mt-1 text-sm">Créez un assistant, donnez-lui vos PDF, documents Word ou notes : il répond uniquement à partir d&apos;eux, en citant ses passages, sans recherche sur internet. Fonctionne aussi hors ligne.</p>
+      <Link href="/assistants/documents" className="mt-6 block rounded-2xl border-2 border-agri bg-vert-clair p-5 hover:bg-beige">
+        <p className="text-xl font-semibold text-foret">Bases documentaires des assistants →</p>
+        <p className="mt-1 text-sm">Les documents choisis par les responsables d&apos;AgriTerre pour chaque assistant, consultables et interrogeables (y compris hors ligne).</p>
       </Link>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {PERSONAS.map((p) => {

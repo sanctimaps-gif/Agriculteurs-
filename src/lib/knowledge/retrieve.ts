@@ -1,22 +1,5 @@
-import { Bm25Index, chunkText, tokenize } from "@/lib/search/bm25";
-import type { PrivateDocument, PrivatePassage } from "./types";
-
-/** Découpe les documents en passages citables (environ 1 200 caractères, sans franchir une page). */
-export function toPassages(docs: PrivateDocument[]): PrivatePassage[] {
-  const out: PrivatePassage[] = [];
-  for (const d of docs) {
-    const paged = d.pages.length > 1;
-    d.pages.forEach((pageText, pi) => {
-      chunkText(pageText.replace(/\r/g, "").replace(/[ \t]+\n/g, "\n")).forEach((chunk, ci) => {
-        // Les pages de PDF arrivent souvent sans paragraphes : on recoupe les blocs trop longs.
-        for (let i = 0; i < chunk.length; i += 1800) {
-          out.push({ id: `${d.id}:${pi}:${ci}:${i}`, docId: d.id, docName: d.name, page: paged ? pi + 1 : null, text: chunk.slice(i, i + 1800) });
-        }
-      });
-    });
-  }
-  return out;
-}
+import { Bm25Index, tokenize } from "@/lib/search/bm25";
+import type { PrivatePassage } from "./types";
 
 export function buildIndex(passages: PrivatePassage[]): Bm25Index<PrivatePassage> {
   const idx = new Bm25Index<PrivatePassage>();

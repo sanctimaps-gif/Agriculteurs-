@@ -4,7 +4,7 @@ const PAGES = [
   "/", "/decouvrir", "/encyclopedie", "/encyclopedie/cultures/ble-tendre", "/bio", "/france", "/europe", "/monde", "/carte",
   "/institutions", "/organisations", "/revendications", "/chiffres", "/comparateurs", "/actualites", "/reglementation",
   "/sols", "/eau", "/environnement", "/sciences", "/alimentation", "/orientation", "/outils", "/exploitation", "/meteo",
-  "/assistants", "/assistants/mes-assistants", "/communaute", "/bibliotheque", "/bibliotheque/sources", "/statut", "/admin",
+  "/assistants", "/assistants/documents", "/communaute", "/bibliotheque", "/bibliotheque/sources", "/statut", "/admin",
 ];
 
 test.describe("rubriques", () => {

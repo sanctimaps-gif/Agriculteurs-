@@ -3,6 +3,9 @@ import type { SourceRef } from "@/lib/types";
 import { searchPassages } from "@/lib/search/corpus";
 import { WB_INDICATORS, fetchSeries, latestByCountry } from "@/lib/data/worldbank";
 import { allowedDomains, buildSystemPrompt, getAssistantConfig, type SearchMode } from "./assistant-config";
+import { collectionName, getCollection, loadPassagesServer } from "@/lib/knowledge";
+import { buildIndex, retrieve } from "@/lib/knowledge/retrieve";
+import { runDocumentsAssistant, selectPassages } from "./documents-engine";
 
 /**
  * Moteur d'IA central d'AgriTerre.
@@ -19,7 +22,7 @@ const MAX_ITERATIONS = 6;
 export type EngineEvent =
   | { type: "status"; message: string }
   | { type: "text"; text: string }
-  | { type: "citation"; citation: SourceRef & { kind: "web" | "agriterre" | "donnees"; cited?: string } }
+  | { type: "citation"; citation: SourceRef & { kind: "web" | "agriterre" | "donnees" | "document"; cited?: string } }
   | { type: "done"; stopReason: string | null; usage?: { input: number; output: number } }
   | { type: "error"; message: string };
 
@@ -71,10 +74,23 @@ const worldBankTool: Anthropic.Beta.BetaTool = {
   strict: true,
 };
 
+const documentsTool: Anthropic.Beta.BetaTool = {
+  name: "documents_fournis",
+  description:
+    "Recherche dans les documents choisis par les responsables d'AgriTerre pour cet assistant (base documentaire prioritaire). Renvoie des passages avec le titre du document et la page. À consulter AVANT toute autre recherche.",
+  input_schema: {
+    type: "object",
+    properties: { requete: { type: "string", description: "Mots-clés ou question en français" } },
+    required: ["requete"],
+    additionalProperties: false,
+  },
+  strict: true,
+};
+
 async function runClientTool(
   name: string,
   input: Record<string, unknown>,
-  ctx: { searchSections: string[] },
+  ctx: { searchSections: string[]; collectionId?: string },
   emit: (e: EngineEvent) => void,
 ): Promise<{ content: string; isError?: boolean }> {
   try {
@@ -98,6 +114,16 @@ async function runClientTool(
           })),
         ),
       };
+    }
+    if (name === "documents_fournis" && ctx.collectionId) {
+      const q = String(input.requete ?? "").slice(0, 300);
+      emit({ type: "status", message: `Recherche dans les documents de l'assistant : « ${q} »` });
+      const hits = retrieve(buildIndex(await loadPassagesServer(ctx.collectionId)), q, 6);
+      for (const h of hits) {
+        emit({ type: "citation", citation: { kind: "document", title: h.passage.page ? `${h.passage.docName}, p. ${h.passage.page}` : h.passage.docName, url: `/assistants/documents#${ctx.collectionId}`, publisher: "Base documentaire de l'assistant" } });
+      }
+      if (!hits.length) return { content: "Aucun passage pertinent dans les documents fournis à cet assistant." };
+      return { content: JSON.stringify(hits.map((h) => ({ document: h.passage.docName, page: h.passage.page, extrait: h.passage.text }))) };
     }
     if (name === "donnees_banque_mondiale") {
       const code = String(input.indicateur);
@@ -132,10 +158,27 @@ async function runClientTool(
 
 export async function runAssistant(input: ChatInput, emit: (e: EngineEvent) => void, signal?: AbortSignal): Promise<void> {
   const cfg = getAssistantConfig(input.sectionId);
-  const system = buildSystemPrompt(cfg);
+  const collection = getCollection(cfg.persona.id);
+  const hasDocs = Boolean(collection && collection.passages > 0);
+
+  // Base documentaire fermée : l'assistant ne répond qu'à partir des documents fournis.
+  if (hasDocs && collection!.mode === "documents_uniquement") {
+    const passages = await selectPassages(collection!.id, input.messages);
+    await runDocumentsAssistant(
+      { assistant: { name: collectionName(collection!), instructions: [collection!.consignes ?? "", `Rubrique : ${cfg.section.title}.`].join("\n") }, messages: input.messages, passages },
+      (e) => {
+        if (e.type === "citation") emit({ type: "citation", citation: { kind: "document", title: e.citation.page ? `${e.citation.docName}, p. ${e.citation.page}` : e.citation.docName, url: `/assistants/documents#${collection!.id}`, cited: e.citation.cited } });
+        else emit(e);
+      },
+      signal,
+    );
+    return;
+  }
+
+  const system = buildSystemPrompt(cfg) + (hasDocs ? "\n\nBASE DOCUMENTAIRE PRIORITAIRE : des documents ont été choisis pour toi par les responsables d'AgriTerre. Consulte d'abord l'outil documents_fournis et privilégie ces documents ; signale clairement quand une information vient d'une autre source." : "");
   const client = new Anthropic();
 
-  const tools: Anthropic.Beta.BetaToolUnion[] = [searchTool];
+  const tools: Anthropic.Beta.BetaToolUnion[] = hasDocs ? [documentsTool, searchTool] : [searchTool];
   if (cfg.persona.tools.includes("donnees_banque_mondiale")) tools.push(worldBankTool);
   if (input.webSearch && cfg.persona.tools.includes("web_search")) {
     const domains = allowedDomains(cfg, input.mode);
@@ -212,7 +255,7 @@ export async function runAssistant(input: ChatInput, emit: (e: EngineEvent) => v
       const calls = final.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
       const results = await Promise.all(
         calls.map(async (c) => {
-          const r = await runClientTool(c.name, c.input as Record<string, unknown>, { searchSections: cfg.searchSections }, emit);
+          const r = await runClientTool(c.name, c.input as Record<string, unknown>, { searchSections: cfg.searchSections, collectionId: hasDocs ? collection!.id : undefined }, emit);
           return { type: "tool_result" as const, tool_use_id: c.id, content: r.content, is_error: r.isError };
         }),
       );

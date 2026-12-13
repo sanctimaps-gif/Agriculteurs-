@@ -57,6 +57,7 @@ export function PageShell({ sectionId, title, intro, breadcrumbs, children, noFa
           sectionId: section.id,
           sectionTitle: section.shortTitle ?? section.title,
           personaName: persona.name,
+          personaId: persona.id,
           personaTagline: persona.tagline,
           suggestions: section.suggestions,
           limits: persona.limits,

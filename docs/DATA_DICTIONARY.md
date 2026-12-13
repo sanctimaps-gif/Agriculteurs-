@@ -49,13 +49,6 @@ Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
 | `agriterre:bio-conversion` | étapes cochées du suivi de conversion bio |
 | `agriterre:meteo-lieu` | dernier lieu météo (nom, coordonnées arrondies à 0,01°) |
 
-Base IndexedDB `agriterre-mes-assistants` (Mes assistants) :
-
-| Magasin | Contenu |
-|---|---|
-| `assistants` | id, name, description, instructions, createdAt, updatedAt |
-| `documents` | id, assistantId (index), name, mediaType, size, addedAt, pages (texte extrait, une entrée par page) |
-
 Chaque outil propose l'export (JSON ou CSV) et l'effacement complet de ses données.
 
 ## 3. Contenus versionnés (`src/content/`)
@@ -68,6 +61,14 @@ Chaque outil propose l'export (JSON ou CSV) et l'effacement complet de ses donn�
 | `Fiche` / `Crop` | `encyclopedie/` | slug, name, catégorie, rubriques par niveau de lecture, sources, verifiedAt |
 | `Article` | `articles/types.ts` | id, sectionId, title, url, intro, blocks (id, heading, body, nature : fait / juridique / débat / proposition), sources |
 | `Feature` | `features.ts` | id, name, lot, status (opérationnel, en cours, à configurer…), detail, requires |
+
+Bases documentaires des assistants (`src/generated/connaissances/`, générées depuis `connaissances/`) :
+
+| Fichier | Contenu |
+|---|---|
+| `index.json` | par collection : id, nom, description, consignes, mode, documents (id = empreinte SHA-256 tronquée, fichier, titre, éditeur, date, URL, pages, taille), nombre de passages |
+| `<id>.json` | passages : id, docId, titre, page, texte |
+| `loaders.ts` | chargement à la demande côté serveur |
 
 ## 4. Données externes
 

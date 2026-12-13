@@ -21,11 +21,12 @@
 - Recherche web limitée aux domaines du registre autorisés pour la rubrique.
 - Les fichiers analysés ne sont pas stockés. La journalisation des échanges est désactivée par défaut (`AI_LOGGING=off`) et ne conserve aucune donnée d'identification.
 
-## Mes assistants (documents personnels)
+## Bases documentaires des assistants
 
-- Les fichiers sont lus et stockés dans le navigateur (IndexedDB) ; rien n'est envoyé lors de l'ajout.
-- En mode IA rédigée, seuls la question et au plus 8 passages sont transmis ; la route `/api/mes-sources` valide la taille de chaque champ, applique une limite de débit (30 requêtes / 10 min) et ne journalise rien.
-- Le contenu des documents est encadré comme donnée (protection contre l'injection d'instructions) ; les consignes de l'utilisateur sont placées après les règles et ne peuvent pas les lever.
+- Les documents sont choisis par les responsables et versionnés dans le dépôt ; aucune modification n'est possible depuis le site.
+- Les passages envoyés au modèle sont sélectionnés **côté serveur** : un visiteur ne peut pas injecter de faux « documents » dans les réponses.
+- Le contenu des documents est encadré comme donnée (protection contre l'injection d'instructions).
+- Route `/api/documents` : validation des entrées, limite de débit (30 requêtes / 10 min), aucune journalisation des échanges.
 
 ## Navigateur
 
