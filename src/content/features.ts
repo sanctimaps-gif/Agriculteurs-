@@ -29,4 +29,21 @@ export const FEATURES: Feature[] = [
   { id: "encyclo-materiel", name: "Encyclopédie — matériel", lot: 2, status: "operationnel", detail: "14 fiches : fonctionnement, réglages, sécurité, entretien, enjeux, réglementation. Aucun prix affiché." },
   { id: "encyclo-index", name: "Fiches indexées pour les assistants IA", lot: 2, status: "operationnel", detail: "Toutes les fiches alimentent la recherche globale et l'outil documentaire des assistants (rubriques Encyclopédie, Cultures, Élevage, Matériel)." },
   { id: "encyclo-db", name: "Édition des fiches depuis la base de données", lot: 2, status: "en_cours", detail: "Les tables (crops, livestock_*, equipment_catalog) existent ; les fiches sont aujourd'hui versionnées dans le code. L'édition via l'administration arrive au lot 10." },
+  // Lot 3
+  { id: "france", name: "Agriculture française", lot: 3, status: "operationnel", detail: "Panorama, modèles, enjeux, 18 régions (métropole et outre-mer), frise historique sourcée." },
+  { id: "europe", name: "Agriculture européenne et PAC", lot: 3, status: "operationnel", detail: "PAC 2023-2027, propositions post-2027 signalées comme non adoptées, Pacte vert, commerce." },
+  { id: "monde", name: "Agriculture mondiale et profils pays", lot: 3, status: "operationnel", detail: "22 profils de pays avec 10 indicateurs Banque mondiale en direct (année affichée), 12 organisations internationales." },
+  { id: "institutions", name: "Institutions", lot: 3, status: "operationnel", detail: "17 institutions françaises et européennes : statut, tutelle, missions, site officiel." },
+  { id: "organisations", name: "Syndicats, organisations, ONG", lot: 3, status: "operationnel", detail: "20 organisations présentées de façon factuelle ; aucune position attribuée sans source." },
+  { id: "revendications", name: "Base des revendications sourcées", lot: 3, status: "en_cours", detail: "Structure et règles en place (tables organization_statements, agricultural_demands) ; base vide tant qu'aucune déclaration vérifiée n'a été saisie." },
+  // Lot 4
+  { id: "chiffres", name: "Tableau de bord des chiffres", lot: 4, status: "operationnel", detail: "15 indicateurs France / UE / Monde en direct depuis la Banque mondiale, valeurs datées." },
+  { id: "comparateur", name: "Comparateur de pays interactif", lot: 4, status: "operationnel", detail: "25 indicateurs, jusqu'à 8 pays ou zones, graphique, tableau, export CSV avec source." },
+  { id: "ogm", name: "Comparatif OGM / NGT", lot: 4, status: "operationnel", detail: "Cadre juridique UE et France, proposition NGT signalée, synthèses scientifiques (NASEM 2016, Klümper & Qaim 2014), débats." },
+  { id: "bio-conv", name: "Comparatif bio / conventionnel", lot: 4, status: "operationnel", detail: "Méta-analyses publiées (Seufert 2012, Ponisio 2015, Tuck 2014, Clark & Tilman 2017, Reganold & Wachter 2016) et limites." },
+  // Lot 5
+  { id: "bio", name: "AgriBio et AgriBio IA", lot: 5, status: "operationnel", detail: "Règlement (UE) 2018/848, logos, conversion, certification (renvoi vers la liste INAO), aides, marché ; outil de suivi de conversion en 10 étapes (local)." },
+  // Lot 6
+  { id: "orientation", name: "AgriOrientation", lot: 6, status: "operationnel", detail: "22 métiers, 8 diplômes, liens officiels uniquement (ONISEP, Chlorofil, Parcoursup racine)." },
+  { id: "projet-avenir", name: "Mon projet d'avenir", lot: 6, status: "operationnel", detail: "Questionnaire facultatif, métiers retenus, étapes, notes, export JSON — stocké uniquement sur l'appareil." },
 ];
