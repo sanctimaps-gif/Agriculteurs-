@@ -160,3 +160,17 @@ do $$ begin
 end $$;
 
 \echo 'Tous les tests RLS sont passés.'
+
+-- Toutes les tables du schéma public (hors extensions) doivent avoir la RLS activée.
+do $$
+declare missing text;
+begin
+  select string_agg(c.relname, ', ') into missing
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
+    -- tables appartenant à une extension (ex. spatial_ref_sys de PostGIS) exclues
+    and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e');
+  if missing is not null then
+    raise exception 'Tables sans RLS : %', missing;
+  end if;
+end $$;

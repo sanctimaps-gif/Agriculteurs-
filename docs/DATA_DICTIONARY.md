@@ -1,0 +1,72 @@
+# Dictionnaire de données
+
+## 1. Base de données (Supabase / PostgreSQL)
+
+Schéma complet dans `supabase/migrations/`. Toutes les tables ont la sécurité au niveau des lignes (RLS) activée ; les politiques sont testées par `npm run test:db`.
+
+Conventions : clés primaires `uuid` (ou `text` pour les identifiants lisibles comme les sources), horodatages `created_at` / `updated_at` en `timestamptz`, références de source via `source_id` → `sources.id`. Les tables de données publiques sont lisibles par tous ; les tables privées (préfixes `farm_`, `plot_`, `user_`, `ai_conversations`…) ne sont accessibles qu'à leur propriétaire ou aux membres de l'exploitation.
+
+### 0001_core.sql — Comptes, rôles, préférences, consentements
+
+`roles`, `permissions`, `role_permissions`, `profiles`, `preferences`, `interests`, `notifications`, `notification_subscriptions`, `consents`, `user_favorites`
+
+### 0002_farms.sql — Exploitations et parcelles (données privées)
+
+`farms`, `farm_members`, `farm_locations`, `farm_documents`, `farm_equipment`, `farm_activities`, `farm_stocks`, `plots`, `plot_geometries`, `plot_soil_data`, `plot_history`, `plot_crops`, `plot_observations`, `plot_interventions`, `plot_harvests`
+
+### 0003_knowledge_education.sql — Encyclopédie et apprentissage
+
+`crops`, `crop_varieties`, `crop_cycles`, `crop_calendars`, `crop_requirements`, `crop_diseases`, `crop_pests`, `crop_rotations`, `livestock_species`, `livestock_breeds`, `livestock_systems`, `livestock_groups`, `livestock_records`, `animal_welfare_resources`, `equipment_catalog`, `learning_paths`, `courses`, `lessons`, `quizzes`, `questions`, `answers`, `exercises`, `user_progress`, `learning_certificates`
+
+### 0004_documents_ai.sql — Sources, documents, index et IA
+
+`sources`, `source_domains`, `documents`, `document_versions`, `document_chunks`, `document_embeddings`, `citations`, `indexing_jobs`, `ai_assistants`, `ai_instructions`, `ai_source_permissions`, `ai_conversations`, `ai_messages`, `ai_tool_calls`, `ai_usage`, `ai_feedback`, `ai_evaluations`, `ai_exchanges`
+
+### 0005_weather_news_community.sql — Météo, actualités, communauté
+
+`weather_sources`, `weather_locations`, `weather_observations`, `weather_forecasts`, `weather_alerts`, `news_sources`, `news_categories`, `news_articles`, `news_tags`, `groups`, `group_members`, `posts`, `comments`, `reactions`, `reports`, `moderation_actions`
+
+### 0006_stats_regulation_actors.sql — Statistiques, réglementation, acteurs, revendications
+
+`agricultural_indicators`, `market_prices`, `regulations`, `regulation_versions`, `agricultural_aids`, `aid_conditions`, `deadlines`, `institution_types`, `institutions`, `institution_missions`, `institution_publications`, `organization_types`, `agricultural_organizations`, `organization_sources`, `demand_topics`, `organization_statements`, `organization_positions`, `organization_campaigns`, `agricultural_demands`, `demand_organizations`, `demand_statements`, `public_responses`, `policy_measures`, `debate_sources`, `debate_timelines`
+
+### 0007_world_bio_orientation_admin.sql — Monde, bio, orientation, administration
+
+`continents`, `countries`, `agricultural_regions`, `country_agricultural_profiles`, `international_agricultural_organizations`, `international_trade_data`, `country_production_data`, `indicator_definitions`, `indicator_methodologies`, `indicator_sources`, `indicator_values`, `historical_series`, `statistical_datasets`, `comparison_presets`, `comparison_results`, `production_systems`, `agronomic_comparison_studies`, `production_system_comparisons`, `organic_topics`, `organic_regulations`, `organic_certifications`, `organic_certification_bodies`, `organic_production_guides`, `organic_farms_data`, `organic_market_data`, `organic_aids`, `organic_sources`, `organic_ai_knowledge`, `career_categories`, `careers`, `career_skills`, `career_tasks`, `career_outlooks`, `career_sources`, `qualifications`, `diplomas`, `educational_institutions`, `institution_locations`, `educational_programs`, `program_admissions`, `program_outcomes`, `program_careers`, `parcoursup_programs`, `parcoursup_links`, `orientation_questions`, `orientation_answers`, `orientation_profiles`, `user_saved_careers`, `user_saved_programs`, `user_orientation_projects`, `orientation_deadlines`, `audit_logs`, `system_settings`, `import_jobs`, `data_quality_checks`, `api_usage`, `error_logs`
+
+## 2. Stockage local sur l'appareil (localStorage)
+
+Utilisé tant qu'aucun compte n'est configuré. Rien n'est envoyé au serveur.
+
+| Clé | Contenu |
+|---|---|
+| `agriterre:favorites` | pages mises en favori (titre, chemin, date) |
+| `agriterre:history` | historique de consultation (désactivable dans les préférences) |
+| `agriterre:prefs` | profils d'intérêt, niveau de lecture, historique activé |
+| `agriterre:notifications` | abonnements locaux aux rubriques |
+| `agriterre:orientation` | projet d'avenir : centres d'intérêt, métiers retenus, étapes, notes |
+| `agriterre:farm` | exploitation : parcelles (nom, surface, culture, commune) et interventions |
+| `agriterre:bio-conversion` | étapes cochées du suivi de conversion bio |
+| `agriterre:meteo-lieu` | dernier lieu météo (nom, coordonnées arrondies à 0,01°) |
+
+Chaque outil propose l'export (JSON ou CSV) et l'effacement complet de ses données.
+
+## 3. Contenus versionnés (`src/content/`)
+
+| Type | Fichier | Champs principaux |
+|---|---|---|
+| `Source` | `sources.ts` | id, name, organisation, url, domain, category, level (1-5), access, apiAvailable, licence, status, lastCheckedAt, sections, note |
+| `SourceRef` | `lib/types.ts` | title, publisher, url, date, note — rattache toute affirmation à une source |
+| `Section` | `sections.ts` | id, title, path, group, persona, aiFocus, sourceCategories, extraSourceIds, suggestions, related |
+| `Fiche` / `Crop` | `encyclopedie/` | slug, name, catégorie, rubriques par niveau de lecture, sources, verifiedAt |
+| `Article` | `articles/types.ts` | id, sectionId, title, url, intro, blocks (id, heading, body, nature : fait / juridique / débat / proposition), sources |
+| `Feature` | `features.ts` | id, name, lot, status (opérationnel, en cours, à configurer…), detail, requires |
+
+## 4. Données externes
+
+| Donnée | Origine | Fraîcheur |
+|---|---|---|
+| Indicateurs pays et zones | API Banque mondiale v2 | revalidation quotidienne côté serveur, appel direct dans le comparateur ; année de chaque valeur affichée |
+| Prévisions météo | Open-Meteo | à la demande ; heure de mise à jour affichée |
+| Actualités | flux déclarés dans `NEWS_FEEDS` | revalidation horaire |
+| Contours des régions | `public/data/regions-france.geojson` (IGN Admin Express, Licence Ouverte) | statique |

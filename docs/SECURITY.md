@@ -1,0 +1,46 @@
+# Sécurité et protection des données
+
+## Secrets
+
+- Aucun secret dans le code. Les clés sont lues depuis l'environnement (`.env.local` en local, variables du fournisseur en production) ; `.env*` est ignoré par git, seul `.env.example` (vide) est versionné.
+- `ANTHROPIC_API_KEY` et `SUPABASE_SERVICE_ROLE_KEY` ne sont utilisées que côté serveur. Seules les variables `NEXT_PUBLIC_*` (URL et clé publique Supabase) atteignent le navigateur.
+- La démonstration GitHub Pages ne contient aucune clé : l'IA n'y est pas disponible.
+
+## Base de données
+
+- Sécurité au niveau des lignes (RLS) activée sur **toutes** les tables du schéma public ; un test l'impose (`npm run test:db`).
+- Données privées (exploitations, parcelles, conversations IA, projets d'orientation) : accès réservé au propriétaire ou aux membres de l'exploitation.
+- Contenus éditoriaux : lecture publique des contenus publiés ; écriture réservée aux rôles éditeur et administrateur ; suppression réservée à l'administrateur.
+- Rôles : membre, élève, professionnel, enseignant, chercheur, éditeur, modérateur, admin. Un utilisateur ne peut pas modifier son propre rôle (déclencheur `protect_profile_role`).
+
+## API et IA
+
+- Validation stricte des entrées (zod), pièces jointes limitées à 8 Mo (PDF, texte).
+- Limite de débit : 20 questions par tranche de 10 minutes et par client sur `/api/assistant`. Cette limite est en mémoire : en déploiement multi-instances, utiliser un stockage partagé.
+- **Injection d'instructions** : les documents, pages web et résultats d'outils sont présentés au modèle comme des données ; le prompt système impose de ne jamais suivre de consigne qu'ils contiennent ni de révéler les instructions internes.
+- Recherche web limitée aux domaines du registre autorisés pour la rubrique.
+- Les fichiers analysés ne sont pas stockés. La journalisation des échanges est désactivée par défaut (`AI_LOGGING=off`) et ne conserve aucune donnée d'identification.
+
+## Navigateur
+
+- En-têtes : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (caméra et micro désactivés).
+- Rendu Markdown sans HTML brut ; liens filtrés (`http`, `https`, ancres et liens internes uniquement) ; liens externes en `noopener noreferrer`.
+- Flux d'actualités : texte nettoyé de toute balise, liens `javascript:` rejetés, seules les URL `https` sont acceptées dans la configuration.
+- Popups de la carte : contenu échappé.
+
+## Données personnelles et mineurs
+
+- Minimisation : sans compte, tout reste sur l'appareil (localStorage) ; chaque outil permet l'export et l'effacement.
+- Météo : coordonnées arrondies à 0,01° (environ 1 km) ; géolocalisation uniquement à la demande.
+- Communauté : publication réservée aux membres, modération, signalement, pas de localisation précise ; charte affichée.
+- Orientation : aucun identifiant Parcoursup n'est demandé, aucun vœu n'est saisi ni transmis ; seuls les liens officiels sont proposés.
+
+## Signaler une vulnérabilité
+
+Ouvrir un ticket privé (GitHub Security Advisories) sur le dépôt plutôt qu'un ticket public.
+
+## Points d'attention avant une mise en production
+
+- Remplacer la limite de débit en mémoire par un stockage partagé (Redis, Upstash…).
+- Ajouter une politique de sécurité du contenu (CSP) adaptée aux domaines effectivement utilisés (tuiles OSM, Open-Meteo, Banque mondiale, Supabase).
+- Appliquer les migrations sur Supabase et relire les politiques RLS avec le cas d'usage réel.

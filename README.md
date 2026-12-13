@@ -2,9 +2,19 @@
 
 > « Comprendre l'agriculture, apprendre de la terre, construire demain. »
 
-Plateforme de référence consacrée à l'agriculture française, européenne et mondiale : encyclopédie, territoires, acteurs, statistiques sourcées, AgriBio, AgriOrientation, outils professionnels, cartographie, communauté et **un assistant IA spécialisé dans chaque rubrique**.
+Plateforme consacrée à l'agriculture française, européenne et mondiale : encyclopédie, territoires, acteurs, statistiques sourcées, AgriBio, AgriOrientation, outils professionnels, météo, cartographie, communauté, et **un assistant IA spécialisé dans chaque rubrique**.
 
-Documentation complète : voir `docs/` (architecture, sources, dictionnaire de données, assistants IA, sécurité, déploiement) — complétée lot par lot.
+**Démonstration** : https://sanctimaps-gif.github.io/Agriculteurs-/ (version statique : l'IA y répond uniquement par la recherche documentaire ; voir le guide de déploiement pour la version complète).
+
+## Ce que contient la plateforme
+
+- **29 rubriques** en 8 groupes (Découvrir, Territoires, Acteurs, Données, Savoirs, Avenir, Outils, Communauté).
+- **Encyclopédie** : 28 cultures, 9 espèces d'élevage, 14 matériels, en 4 niveaux de lecture.
+- **Données en direct** : Banque mondiale (chiffres, 22 profils pays, comparateur jusqu'à 8 pays avec export CSV) et Open-Meteo (prévisions 7 jours, alertes indicatives). L'année ou l'heure de chaque valeur est affichée.
+- **Dossiers sourcés** : France, Europe et PAC, monde, institutions, organisations, OGM/NGT, bio et conventionnel, sols, eau, environnement, sciences, alimentation, réglementation. Chaque partie est étiquetée fait, règle juridique, débat ou proposition.
+- **Outils** : 8 calculateurs, gestion d'exploitation locale (registre CSV), suivi de conversion bio, projet d'orientation.
+- **14 assistants IA**, avec recherche limitée aux sources autorisées et citations.
+- **Registre de 121 sources** avec statut de vérification honnête.
 
 ## Démarrage rapide
 
@@ -14,14 +24,37 @@ cp .env.example .env.local   # renseigner les clés (facultatif pour démarrer)
 npm run dev                  # http://localhost:3000
 ```
 
-Sans aucune clé, l'application fonctionne en **mode local** : contenus, recherche, calculateurs, favoris et données personnelles stockées sur l'appareil. Les assistants IA renvoient alors uniquement les passages documentaires (mode dégradé signalé).
+Sans aucune clé, l'application fonctionne en **mode local** : contenus, recherche, calculateurs, météo, carte, données personnelles stockées sur l'appareil. Les assistants renvoient alors uniquement les passages documentaires (mode dégradé signalé).
+
+| Pour activer | Il faut |
+|---|---|
+| Réponses des assistants IA | `ANTHROPIC_API_KEY` (déploiement serveur) |
+| Comptes, communauté, synchronisation | un projet Supabase et ses variables |
+| Actualités | `NEWS_FEEDS` |
+| Météo en usage commercial | `OPEN_METEO_API_KEY` |
 
 ## Tests
 
 ```bash
 npm test            # tests unitaires (Vitest)
-npm run test:db     # migrations + tests RLS sur PostgreSQL local (PGHOST/PGPORT/PGUSER)
-npm run test:e2e    # tests de bout en bout (Playwright)
+npm run build && npm run test:e2e   # bout en bout (Playwright, ordinateur et mobile)
+npm run test:db     # migrations et RLS sur PostgreSQL local
+npm run sources:check               # disponibilité des sources
 ```
 
-État détaillé des fonctionnalités : page `/statut` de l'application.
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Organisation du code, flux de l'IA, modes de déploiement |
+| [docs/AI_ASSISTANTS.md](docs/AI_ASSISTANTS.md) | Les 14 assistants, règles, configuration |
+| [docs/SOURCES.md](docs/SOURCES.md) | Registre des sources, vérification, licences |
+| [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) | Tables, stockage local, types de contenus |
+| [docs/SECURITY.md](docs/SECURITY.md) | Secrets, RLS, injection, données personnelles |
+| [docs/GUIDE_DEPLOIEMENT.md](docs/GUIDE_DEPLOIEMENT.md) | GitHub Pages, Vercel, Supabase, flux |
+
+L'état détaillé de chaque fonctionnalité est sur la page `/statut` de l'application.
+
+## Principes
+
+AgriTerre n'invente ni statistique, ni source, ni citation, ni lien Parcoursup. Les annonces ne sont pas présentées comme des lois, les estimations ne sont pas mélangées aux mesures, aucune position n'est attribuée à une organisation sans preuve, et les limites des sources sont affichées.
