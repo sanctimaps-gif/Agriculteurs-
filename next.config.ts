@@ -7,6 +7,9 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
+/** Export statique pour la démonstration GitHub Pages (NEXT_PUBLIC_STATIC_EXPORT=1). */
+const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+
 const nextConfig: NextConfig = {
   turbopack: {
     rules: {
@@ -16,9 +19,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+  ...(staticExport
+    ? {
+        output: "export" as const,
+        basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        async headers() {
+          return [{ source: "/:path*", headers: securityHeaders }];
+        },
+      }),
 };
 
 export default nextConfig;

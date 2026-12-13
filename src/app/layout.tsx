@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/runtime";
 import type { Metadata, Viewport } from "next";
 import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   description:
     "AgriTerre : plateforme de référence sur l'agriculture française, européenne et mondiale — encyclopédie, statistiques sourcées, AgriBio, orientation, outils professionnels et assistants IA spécialisés.",
   applicationName: "AgriTerre",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
+  manifest: withBase("/manifest.webmanifest"),
+  icons: { icon: withBase("/icons/icon.svg"), apple: withBase("/icons/icon-192.png") },
 };
 
 export const viewport: Viewport = { themeColor: "#294B35", width: "device-width", initialScale: 1 };

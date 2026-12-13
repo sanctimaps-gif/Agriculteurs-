@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 
 export const metadata = { title: "Confidentialité" };
@@ -7,7 +8,7 @@ export default function Page() {
     <PageShell sectionId="accueil" title="Confidentialité et données personnelles" breadcrumbs={[{ label: "Confidentialité" }]} noFavorite>
       <div className="prose-agri max-w-3xl">
         <h2>Ce qui reste sur votre appareil</h2>
-        <p>Sans compte, AgriTerre fonctionne entièrement en local : favoris, historique, préférences, conversations avec les assistants, projet d&apos;orientation et données d&apos;exploitation sont stockés dans votre navigateur (localStorage). Vous pouvez les exporter ou les supprimer depuis <a href="/mon-espace">Mon espace</a>.</p>
+        <p>Sans compte, AgriTerre fonctionne entièrement en local : favoris, historique, préférences, conversations avec les assistants, projet d&apos;orientation et données d&apos;exploitation sont stockés dans votre navigateur (localStorage). Vous pouvez les exporter ou les supprimer depuis <Link href="/mon-espace">Mon espace</Link>.</p>
         <h2>Ce qui est envoyé à un serveur</h2>
         <ul>
           <li><strong>Questions aux assistants IA</strong> : le texte de la conversation (et le document éventuellement joint) est transmis au serveur AgriTerre puis au fournisseur du modèle (Anthropic) pour produire la réponse. N&apos;y mettez pas de données personnelles sensibles. La journalisation pour contrôle qualité est désactivée par défaut et, si elle est activée par l&apos;administrateur, ne conserve aucun identifiant ni adresse IP.</li>

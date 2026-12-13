@@ -1,4 +1,6 @@
 "use client";
+
+import { STATIC_DEMO, withBase } from "@/lib/runtime";
 import { useEffect, useRef, useState } from "react";
 import { Bot, ExternalLink, FileText, History, Loader2, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
 import { Markdown } from "@/components/ui/Markdown";
@@ -125,8 +127,31 @@ export function SectionAssistant({ meta, variant = "floating" }: { meta: Assista
       setCurrent(conv);
     };
 
+    if (STATIC_DEMO) {
+      try {
+        const [{ searchPassages }, { getAssistantConfig }] = await Promise.all([import("@/lib/search/corpus"), import("@/lib/ai/assistant-config")]);
+        const passages = searchPassages(q, { sections: getAssistantConfig(meta.sectionId).searchSections, limit: 5 });
+        const text =
+          "**Version de démonstration statique : l'IA n'est pas disponible ici** (aucun serveur). " +
+          "Voici les passages de la bibliothèque AgriTerre les plus pertinents pour votre question, sans reformulation par une IA :\n\n" +
+          (passages.length
+            ? passages.map((p, i) => `**[${i + 1}] ${p.title}**\n\n${p.text.slice(0, 500)}${p.text.length > 500 ? "…" : ""}`).join("\n\n")
+            : "_Aucun passage trouvé._");
+        update((m) => ({
+          ...m,
+          content: text,
+          citations: passages.map((p) => ({ kind: "agriterre" as const, title: p.title, url: withBase(p.url), publisher: "AgriTerre" })),
+          status: undefined,
+        }));
+      } finally {
+        setBusy(false);
+        persist(conv);
+      }
+      return;
+    }
+
     try {
-      const res = await fetch("/api/assistant", {
+      const res = await fetch(withBase("/api/assistant"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: ctrl.signal,

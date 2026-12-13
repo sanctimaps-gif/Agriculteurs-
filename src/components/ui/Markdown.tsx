@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/runtime";
 import { Fragment, type ReactNode } from "react";
 
 /**
@@ -6,7 +7,8 @@ import { Fragment, type ReactNode } from "react";
  */
 
 function safeHref(href: string): string | null {
-  if (href.startsWith("/") || href.startsWith("#")) return href;
+  if (href.startsWith("#")) return href;
+  if (href.startsWith("/")) return withBase(href);
   try {
     const u = new URL(href);
     return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
