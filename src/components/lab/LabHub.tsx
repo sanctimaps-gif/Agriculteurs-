@@ -29,13 +29,13 @@ export function LabHub() {
       </div>
       <ul className="mt-5 grid gap-4 md:grid-cols-2">
         {list.map((e) => {
-          const p = progress[e.slug];
+          const p = progress[e.quizId];
           return (
             <li key={e.slug} className="rounded-2xl border border-beige bg-white p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-terre">{e.domain} · {e.levels.map((l) => LEVEL_LABEL[l]).join(", ")}</p>
               <h2 className="mt-1 text-xl font-semibold"><Link href={`/lab/${e.slug}`} className="hover:underline">{e.title}</Link></h2>
               <p className="mt-1 text-sm">{e.summary}</p>
-              {p && <p className="mt-2 text-xs text-agri">Quiz réalisé{typeof p.quiz === "number" ? ` — score ${p.quiz} %` : ""} (enregistré sur cet appareil)</p>}
+              {p && <p className="mt-2 text-xs text-agri">Quiz réalisé{typeof p.quiz === "number" ? ` — score ${Math.round(p.quiz * 100)} %` : ""} (enregistré sur cet appareil)</p>}
             </li>
           );
         })}
